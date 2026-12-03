@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { LoginCredentials } from '../../../../core/auth/auth.models';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../../../core/notifications/alert.service';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -10,8 +12,10 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 })
 export class Login {
   private readonly authService = inject(AuthService);
+  private readonly alertService = inject(AlertService);
 
   readonly showPassword = signal(false);
+  readonly isSubmitting = signal(false);
 
   readonly form = new FormGroup({
     email: new FormControl('', {
@@ -29,19 +33,32 @@ export class Login {
   });
 
   entrar() {
-      if (this.form.invalid) {
-        this.form.markAllAsTouched();
-        return;
-      }
+    if (this.isSubmitting()) {
+      return;
+    }
 
-      const credentials = this.form.getRawValue();
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
-      this.authService.login(credentials).subscribe({
+    const credentials = this.form.getRawValue();
+
+    this.isSubmitting.set(true);
+
+    this.authService
+      .login(credentials)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting.set(false);
+        }),
+      )
+      .subscribe({
         next: (response) => {
 
         },
-        error: (error) => {
-
+        error: (error: unknown) => {
+          void this.alertService.showApiError(error, "Não foi possivel entrar");
         },
       });
   }
