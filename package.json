@@ -6,7 +6,11 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "env:generate": "node --env-file-if-exists=.env scripts/generate-env.mjs",
+    "prestart": "npm run env:generate",
+    "prebuild": "npm run env:generate",
+    "prewatch": "npm run env:generate"
   },
   "private": true,
   "packageManager": "npm@11.13.0",

@@ -6,6 +6,12 @@
 /out-tsc
 /bazel-out
 
+.env
+.env.*
+!.env.example
+
+/src/environments/environment.generated.ts
+
 # Node
 /node_modules
 npm-debug.log

@@ -1,3 +1,35 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+@theme {
+  --color-navy: #102c54;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-blue-soft: #eaf1ff;
+  --color-sky: #38bdf8;
+
+  --color-canvas: #f3f6fc;
+  --color-surface: #ffffff;
+  --color-foreground: #20324d;
+  --color-muted: #52647d;
+  --color-border: #dce4f0;
+
+  --color-success: #166534;
+  --color-success-soft: #dcfce7;
+  --color-warning: #854d0e;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #991b1b;
+  --color-danger-soft: #fee2e2;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
