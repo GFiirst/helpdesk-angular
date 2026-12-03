@@ -8,67 +8,61 @@
     >
       <div>
         <span class="block text-xl font-bold tracking-[-0.04em]">Helpdesk</span>
-        <span class="block text-[0.8125rem] leading-relaxed text-[#b9cee9]">
-          Central de atendimento
-        </span>
+        <span class="block text-[0.8125rem] leading-relaxed text-[#b9cee9]"> Support center </span>
       </div>
 
       <div class="py-10 lg:py-12">
         <p class="text-xs font-bold tracking-[0.13em] text-[#9ddcfc] uppercase">
-          Conversas que resolvem
+          Conversations that solve problems
         </p>
         <h2
           id="login-intro-title"
           class="mt-8 text-[2rem] leading-[1.17] font-bold tracking-tighter lg:mt-15 lg:text-[2.5rem]"
         >
-          O suporte começa<br />
-          com uma boa conexão.
+          Support starts<br />
+          with a good connection.
         </h2>
         <p class="mt-5.5 text-base leading-relaxed text-[#c9d9ef]">
-          Um espaço para pedir ajuda, acompanhar o atendimento e encontrar soluções.
+          A place to ask for help, track support, and find solutions.
         </p>
 
         <div
           aria-hidden="true"
           class="mt-6.5 -rotate-3 rounded-xl border border-[#6482a6] bg-[#24466e] p-5.5"
         >
-          <strong class="text-base font-bold">Chamado recebido</strong>
+          <strong class="text-base font-bold">Ticket received</strong>
           <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
           <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
           <span
             class="inline-flex rounded-full bg-blue-soft px-3 py-1 text-xs leading-relaxed font-semibold text-primary"
           >
-            Pronto para atender
+            Ready to help
           </span>
         </div>
       </div>
 
-      <p class="text-[0.8125rem] leading-relaxed text-[#c9d9ef]">
-        Central de atendimento · Helpdesk
-      </p>
+      <p class="text-[0.8125rem] leading-relaxed text-[#c9d9ef]">Support center · Helpdesk</p>
     </aside>
 
     <section
       aria-labelledby="login-title"
       class="min-w-0 self-center px-6 py-8 min-[37.5625rem]:px-7 min-[37.5625rem]:py-9 lg:px-11 lg:py-14.5"
     >
-      <p class="mb-2 text-xs font-bold tracking-[0.13em] text-primary uppercase">
-        Bem-vindo de volta
-      </p>
+      <p class="mb-2 text-xs font-bold tracking-[0.13em] text-primary uppercase">Welcome back</p>
       <h1
         id="login-title"
         class="text-[1.8rem] leading-[1.2] font-bold tracking-[-0.045em] text-navy"
       >
-        Entre no seu workspace.
+        Sign in to your workspace.
       </h1>
       <p class="mt-3 text-base leading-relaxed text-muted">
-        Acompanhe seus chamados e converse com a equipe.
+        Track your tickets and talk to the team.
       </p>
 
-      <form class="mt-5" [formGroup]="form" (ngSubmit)="entrar()" aria-labelledby="login-title">
+      <form class="mt-5" [formGroup]="form" (ngSubmit)="onSubmit()" aria-labelledby="login-title">
         <div>
           <label for="login-email" class="block text-sm font-semibold text-foreground">
-            E-mail
+            Email
           </label>
           <input
             id="login-email"
@@ -81,22 +75,17 @@
             spellcheck="false"
             maxlength="255"
             required
-            placeholder="voce@empresa.com.br"
+            placeholder="you@example.com"
             class="mt-1.75 block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <p class="mt-2 text-sm text-danger">
-              Informe um e-mail válido.
-            </p>
+            <p class="mt-2 text-sm text-danger">Enter a valid email address.</p>
           }
         </div>
 
         <div class="mt-5">
-          <label
-            for="login-password"
-            class="block text-sm font-semibold text-foreground"
-          >
-            Senha
+          <label for="login-password" class="block text-sm font-semibold text-foreground">
+            Password
           </label>
 
           <div class="relative mt-1.75">
@@ -107,22 +96,15 @@
               formControlName="password"
               autocomplete="current-password"
               required
-              class="block min-h-11 w-full rounded-[0.4375rem] border
-                    border-[#acbbd0] bg-surface py-2.5 pr-12 pl-3
-                    text-base text-foreground
-                    focus-visible:outline-2 focus-visible:outline-offset-2
-                    focus-visible:outline-primary"
+              class="block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface py-2.5 pr-12 pl-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             />
 
             <button
               type="button"
               (click)="showPassword.set(!showPassword())"
-              [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
               aria-controls="login-password"
-              class="absolute inset-y-0 right-0 flex w-11 cursor-pointer
-                    items-center justify-center rounded-r-lg text-muted
-                    hover:text-primary focus-visible:outline-2
-                    focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -146,9 +128,7 @@
           </div>
 
           @if (form.controls.password.touched && form.controls.password.invalid) {
-            <p class="mt-2 text-sm text-danger">
-              Informe sua senha.
-            </p>
+            <p class="mt-2 text-sm text-danger">Enter your password.</p>
           }
         </div>
 
@@ -156,7 +136,7 @@
           type="submit"
           class="mt-6 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-primary bg-primary px-4.25 py-2.5 text-sm font-semibold text-white shadow-[0_0.1875rem_0.5rem_#1d4ed820] transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
         >
-          Entrar
+          Sign in
         </button>
       </form>
 
@@ -164,20 +144,19 @@
         <button
           type="button"
           disabled
-          title="Recuperação de senha em breve"
+          title="Password recovery coming soon"
           aria-describedby="password-recovery-hint"
           class="cursor-not-allowed text-muted"
         >
-          Esqueci minha senha
+          Forgot my password
         </button>
         <span id="password-recovery-hint" class="sr-only">
-          A recuperação de senha ainda não está disponível.
+          Password recovery is not available yet.
         </span>
       </div>
 
       <p class="mt-7 rounded-lg bg-blue-soft px-4.5 py-4 text-sm leading-relaxed text-[#274c87]">
-        O acesso é disponibilizado pela sua organização. Se precisar de uma conta, entre em contato
-        com o administrador.
+        Access is provided by your organization. If you need an account, contact your administrator.
       </p>
     </section>
   </div>

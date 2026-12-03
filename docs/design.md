@@ -1,112 +1,114 @@
-# Direção visual e telas
+# Visual direction and screens
 
-## Identidade
+## Identity
 
-Nome de trabalho: **Helpdesk**. Interface clara, com navegação azul marinho, ações azuis e superfícies em azul muito claro. A prioridade visual é encontrar o chamado, entender sua situação e identificar a próxima ação.
+Working name: **Helpdesk**. A light interface with navy navigation, blue actions, and very light blue surfaces. Visual priorities are finding a ticket, understanding its status, and identifying the next action.
 
-O protótipo usa apenas o nome em texto, sem logo. O logo Angular é opcional para uma futura apresentação do projeto; não é necessário para a identidade do sistema.
+The prototype uses a text wordmark without a logo. The Angular logo is optional for a future project presentation; it is not required for the product identity.
 
-## Paleta
+## Palette
 
-Os valores abaixo são os mesmos tokens de `prototipo/styles.css`.
+These values match the tokens in `prototype/styles.css`. The Angular theme uses the corresponding `--color-*` tokens in `src/styles.css`.
 
-| Token               | Cor                   | Uso                                     |
-| ------------------- | --------------------- | --------------------------------------- |
-| `--navy`            | `#102C54`             | Navegação, títulos e texto de destaque  |
-| `--primary`         | `#1D4ED8`             | Botões principais, links e foco         |
-| `--primary-hover`   | `#1E40AF`             | Interação com ações principais          |
-| `--blue-soft`       | `#EAF1FF`             | Seleção, mensagens informativas         |
-| `--sky`             | `#38BDF8`             | Destaques decorativos sobre azul escuro |
-| `--canvas`          | `#F3F6FC`             | Fundo da aplicação                      |
-| `--surface`         | `#FFFFFF`             | Formulários, tabelas e painéis          |
-| `--text`            | `#20324D`             | Texto principal                         |
-| `--muted`           | `#52647D`             | Texto secundário                        |
-| `--border`          | `#DCE4F0`             | Divisórias e bordas                     |
-| `--success` / fundo | `#166534` / `#DCFCE7` | Resolvido e encerrado                   |
-| `--warning` / fundo | `#854D0E` / `#FEF3C7` | Espera e atenção                        |
-| `--danger` / fundo  | `#991B1B` / `#FEE2E2` | Atraso, cancelamento e erro             |
+| Token                    | Color                 | Purpose                                   |
+| ------------------------ | --------------------- | ----------------------------------------- |
+| `--navy`                 | `#102C54`             | Navigation, headings, and emphasized text |
+| `--primary`              | `#1D4ED8`             | Primary buttons, links, and focus         |
+| `--primary-hover`        | `#1E40AF`             | Primary-action interaction                |
+| `--blue-soft`            | `#EAF1FF`             | Selection and informational messages      |
+| `--sky`                  | `#38BDF8`             | Decorative accents on dark blue           |
+| `--canvas`               | `#F3F6FC`             | Application background                    |
+| `--surface`              | `#FFFFFF`             | Forms, tables, and panels                 |
+| `--text`                 | `#20324D`             | Primary text                              |
+| `--muted`                | `#52647D`             | Secondary text                            |
+| `--border`               | `#DCE4F0`             | Dividers and borders                      |
+| `--success` / background | `#166534` / `#DCFCE7` | Resolved and closed states                |
+| `--warning` / background | `#854D0E` / `#FEF3C7` | Hold and attention states                 |
+| `--danger` / background  | `#991B1B` / `#FEE2E2` | Overdue, cancellation, and errors         |
 
-Verde, âmbar e vermelho são cores semânticas complementares. Todos os estados recebem texto; a cor nunca é a única explicação. Os contrastes de texto normal das combinações acima superam 4,5:1. O azul claro decorativo não é usado para texto sobre branco.
+Green, amber, and red are complementary semantic colors. Every status has a text label; color is never the only explanation. The listed normal-text combinations exceed a 4.5:1 contrast ratio. Decorative sky blue is not used as text on white.
 
-## Composição
+## Composition
 
-- Navegação lateral com visão geral, chamados e cadastros autorizados. Sidebar limitada à altura útil da tela, com rolagem do menu quando necessária; conteúdo principal rola de forma independente. Perfil e ícone de sair ficam no rodapé da sidebar. O seletor de perfil de demonstração fica na sidebar, abaixo da marca. Não há header global acima do conteúdo.
-- Conteúdo com largura máxima de 1440 px, espaçamento baseado em múltiplos de 4 px e bordas de 12 a 18 px.
-- Fonte do sistema, sem download externo. Corpo em 16 px, rótulos em 14 px e metadados em 13 px; títulos de 24 a 38 px.
-- Botão principal para a próxima ação do fluxo. Operações secundárias com borda; operações destrutivas com texto vermelho e confirmação acompanhada de justificativa.
-- Em telas menores, a navegação vira uma faixa horizontal rolável; formulários e detalhe passam para uma coluna. Tabelas preservam os campos por rolagem horizontal.
-- Campos, botões e links sem contorno extra ao clicar, com foco visível ao navegar por teclado; links e botões semânticos, labels associados, avisos em região viva, diálogos com foco inicial e fechamento por Escape. Respeitar preferência por movimento reduzido.
+- Sidebar navigation contains the overview, tickets, and authorized administration pages. Its height is limited to the available viewport; the menu scrolls when needed and the main content scrolls independently. Profile and sign-out controls remain in the sidebar footer. The demo role selector sits below the wordmark. There is no global header above the content.
+- Maximum content width is 1440 px, spacing follows a 4 px scale, and panel radii range from 12 to 18 px. Use Tailwind's numeric spacing and sizing utilities in Angular templates; use rem-based values for custom typography and breakpoints.
+- Use system fonts without an external download. Body text is 16 px, labels 14 px, and metadata 13 px; headings range from 24 to 38 px.
+- The primary button represents the next workflow action. Secondary actions have borders; destructive actions use red text and require confirmation with a reason.
+- On narrow screens, navigation becomes a horizontally scrollable strip, and forms and details use one column. Tables retain their columns through horizontal scrolling.
+- Fields, buttons, and links do not receive an extra outline on pointer clicks, while keyboard navigation keeps visible focus. Use semantic links and buttons, associated labels, live-region feedback, dialogs with initial focus and Escape dismissal, and reduced-motion support.
 
-## Mapa de telas
+## Screen map
 
-| Tela/rota futura sugerida | Conteúdo e comportamento                                                                                                                                        |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/entrar`                 | E-mail, senha, recuperação. Sem inscrição pública.                                                                                                              |
-| `/recuperar-senha`        | E-mail e resposta genérica de confirmação.                                                                                                                      |
-| `/redefinir-senha`        | Token recebido por e-mail e nova senha; após sucesso, entrar novamente.                                                                                         |
-| `/inicio`                 | Resumo atual dos chamados visíveis, atalhos e chamados recentes.                                                                                                |
-| `/chamados`               | Busca, estado, prioridade, filial, sem responsável, atraso e paginação. Escopo imposto pelo servidor.                                                           |
-| `/pendencias`             | Lista pessoal de chamados ativos atribuídos ao usuário autenticado; somente perfis com atendimento.                                                             |
-| `/chamados/novo`          | Título, descrição, filial, categoria, equipe opcional, prioridade, SLA opcional e vínculo com chamado anterior. Solicitante alternativo apenas com autorização. |
-| `/chamados/:id`           | Descrição, conversa, anexos, histórico, pausas de SLA e painel de situação/atribuição. Ações conforme estado e acesso.                                          |
-| `/equipes`                | Nome, descrição, atividade; criação/edição e membros por equipe.                                                                                                |
-| `/categorias`             | Nome, descrição, categoria pai, equipe padrão e atividade.                                                                                                      |
-| `/politicas-sla`          | Nome, prioridade, minutos corridos de resolução e atividade.                                                                                                    |
-| `/usuarios/novo`          | Criação autorizada: perfil de acesso, nome, e-mail, senha inicial e filiais. O perfil determina a rota planejada `/user/*`.                                     |
-| `/filiais`                | Lista com nomes e endereços em linhas inteiramente clicáveis; detalhes, mapa e edição na mesma modal. Administração conforme acesso.                            |
+The Angular login route is `/login`. Other application routes below are suggested targets for future implementation. The standalone prototype uses hash routes for local navigation.
 
-## Modais e localização das filiais
+| Screen / route       | Content and behavior                                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/login`             | Email, password, and recovery. No public registration.                                                                                       |
+| `/forgot-password`   | Email and a generic confirmation response.                                                                                                   |
+| `/reset-password`    | Emailed token and a new password; sign in again after success.                                                                               |
+| `/overview`          | Current visible-ticket summary, shortcuts, and recent tickets.                                                                               |
+| `/tickets`           | Search, status, priority, branch, unassigned, overdue, and pagination. The server enforces scope.                                            |
+| `/my-work`           | Personal active-ticket list assigned to the authenticated user; support roles only.                                                          |
+| `/tickets/new`       | Title, description, branch, category, optional team, priority, optional SLA, and related ticket. Alternate requesters require authorization. |
+| `/tickets/:id`       | Description, conversation, attachments, history, SLA pauses, and status/assignment panel. Actions depend on status and access.               |
+| `/support-teams`     | Name, description, active state, creation/editing, and team members.                                                                         |
+| `/ticket-categories` | Name, description, parent category, default team, and active state.                                                                          |
+| `/sla-policies`      | Name, priority, elapsed resolution minutes, and active state.                                                                                |
+| `/users/new`         | Authorized creation: role, name, email, initial password, and branches. The role selects the planned `/user/*` endpoint.                     |
+| `/branches`          | Full-row name/address links; details, map, and editing in one dialog. Administration depends on access.                                      |
 
-A modal **Meu perfil** abre pelo perfil no rodapé da sidebar. Segue a referência enviada: bloco de dados com nome completo, e-mail, nova senha opcional, confirmação e botão Salvar dados; bloco de papéis somente para consulta; botão Fechar no rodapé. Confirmação de senha desabilitada até preencher nova senha. Alterações no nome atualizam o rodapé; mudança de e-mail/senha solicita nova entrada. Não há edição de papéis por autoatendimento. Em telas pequenas, os campos ficam em uma coluna e o rodapé da sidebar continua acessível.
+## Dialogs and branch locations
 
-O fechamento de todas as modais usa um botão de 48 × 48 px, com X de 32 px e nome acessível. Clique em botões não deixa contorno azul de foco; Tab continua indicando o controle ativo.
+**My profile** opens from the sidebar footer. It contains full name, email, optional new password, confirmation, and a Save details button; a read-only roles section; and a Close button in the footer. Password confirmation is disabled until a new password is entered. Name changes update the sidebar; email/password changes require signing in again. Roles cannot be edited through self-service. Fields collapse to one column on small screens, while the sidebar account controls remain accessible.
 
-A modal de filial segue a referência enviada: nome, endereço completo em um campo, área de mapa e ações Cancelar/Cadastrar. Endereço limitado a 500 caracteres. Antes de digitar, a área mostra o estado vazio. Com endereço, permite consultar a localização no Google Maps; prévia incorporada depende da chave configurada em `prototipo/config.js`. A tabela mostra nomes e endereços em linhas inteiramente clicáveis. Clicar abre a mesma modal com nome/endereço preenchidos, mapa e botão Salvar alterações; não exibe link Maps na lista. Cancelar/fechar descarta alterações não salvas. Endereços de exemplo são fictícios.
+All dialogs use a 48 × 48 px close button with a 32 px X and an accessible name. Pointer clicks do not leave a blue focus outline; Tab still identifies the active control.
 
-## Revisão dos fluxos
+The branch dialog contains name, one full-address field, a map area, and Cancel/Create actions. Address length is limited to 500 characters. The map area starts empty. An entered address enables Google Maps lookup; an embedded preview depends on the key in `prototype/config.js`. Branch rows display names and addresses and open the same dialog populated with data and a Save changes button. Maps links do not appear in the table. Cancel/close discards unsaved changes. Example addresses are fictional.
 
-- `/pendencias`: somente a lista atribuída à pessoa logada nos estados aberto, em atendimento e aguardando; exclui resolvidos e finalizados. A aba é de trabalho pessoal, não uma fila geral de equipe.
-- `/equipes`: o modal de membros mostra membros atuais à esquerda e pessoas elegíveis à direita, com pesquisa por nome/e-mail e seleção múltipla. Não exibe UUIDs de usuários.
-- `/usuarios/novo`: gestores criam solicitantes e atendentes; administradores também podem criar gestores e administradores. O backend deve atribuir o papel pela rota escolhida.
-- Descrição do chamado: até 5.000 caracteres. Descrição de equipe/categoria: até 1.000. Criação e edição mostram limite e contador.
-- Campos de criação de equipe trazem exemplos em placeholders, preservando labels.
-- Atendentes podem abrir chamados para si. Solicitante e responsável pelo atendimento são relações independentes.
+## Workflow review
 
-As mudanças de contrato são **planejadas** e estão detalhadas em [evolucao-api.md](evolucao-api.md). O protótipo demonstra os novos fluxos; o código do backend continua no contrato anterior.
+- `/my-work` contains only tickets assigned to the signed-in person in open, in-progress, and on-hold states. It excludes resolved and terminal tickets. This is a personal work list, not a general team queue.
+- `/support-teams`: the member dialog shows current members on the left and eligible people on the right, with name/email search and multiple selection. It does not display user UUIDs.
+- `/users/new`: managers create requesters and agents; administrators can also create managers and administrators. The backend assigns the role through the selected endpoint.
+- Ticket descriptions allow up to 5,000 characters; team/category descriptions up to 1,000. Creation and editing show limits and counters.
+- Team creation fields include example placeholders and retain visible labels.
+- Agents may create tickets for themselves. Requester and assigned agent are independent relationships.
 
-Nas tabelas de chamados, a linha inteira abre os detalhes, incluindo número, estado, prioridade, responsável e SLA. O comportamento vale para Chamados, Pendências e chamados recentes na visão geral. O título continua sendo um link para navegação por teclado e abertura em outra aba.
+Contract changes are **planned** and described in [api-evolution.md](api-evolution.md). The prototype demonstrates the future workflows; the backend remains on the current contract.
 
-## Detalhe do chamado
+In ticket tables, the entire row opens details, including the number, status, priority, agent, and SLA cells. This applies to Tickets, My work, and recent tickets on the overview. The title remains a link for keyboard navigation and opening in another tab.
 
-O cabeçalho contém número, título e estado. À esquerda ficam descrição e abas de conversa, anexos, histórico e pausas. À direita, prioridade, filial, categoria, equipe, responsável e SLA. O painel de ações acompanha o estado:
+## Ticket details
 
-| Estado                | Próximas ações de suporte                                                              | Ações do solicitante do chamado                                                  |
-| --------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Aberto                | Atribuir, iniciar com equipe e atendente válidos, editar, alterar prioridade, cancelar | Editar, comentar, anexar e cancelar                                              |
-| Em atendimento        | Aguardar, resolver, transferir, editar, alterar prioridade, cancelar                   | Comentar, anexar e cancelar                                                      |
-| Aguardando            | Retomar, mudar motivo, resolver, transferir, editar, alterar prioridade, cancelar      | Responder, anexar e cancelar                                                     |
-| Resolvido             | Reabrir com motivo, ajustar dados/atribuição conforme autorização                      | Confirmar solução, reabrir com motivo, comentar/anexar sem reabertura automática |
-| Encerrado / cancelado | Consulta e criação de nova demanda relacionada                                         | Consulta e criação de nova demanda relacionada                                   |
+The header contains number, title, and status. The left side contains the description and tabs for conversation, attachments, history, and pauses. The right side contains priority, branch, category, team, agent, and SLA. Available actions follow the current status:
 
-O protótipo simplifica ações secundárias e simula o atendimento como operador com acesso ao conjunto demonstrado. O servidor sempre decide se uma ação concreta é permitida. Confirmar solução manualmente é exclusivo do solicitante, mesmo para administrador.
+| Status             | Support actions                                                              | Ticket requester actions                                                             |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Open               | Assign, start with a valid team and agent, edit, change priority, cancel     | Edit, comment, attach, cancel                                                        |
+| In progress        | Hold, resolve, transfer, edit, change priority, cancel                       | Comment, attach, cancel                                                              |
+| On hold            | Resume, change hold reason, resolve, transfer, edit, change priority, cancel | Reply, attach, cancel                                                                |
+| Resolved           | Reopen with a reason, adjust details/assignment where authorized             | Confirm resolution, reopen with a reason, comment/attach without automatic reopening |
+| Closed / cancelled | View and create a related request                                            | View and create a related request                                                    |
 
-Notas internas usam bloco âmbar com a identificação **Nota interna · somente suporte**. Nunca aparecem no perfil solicitante. Upload de arquivo interno deve estar associado ao comentário interno; não basta marcar o arquivo separadamente.
+The prototype simplifies secondary actions and simulates an operator with access to the demonstrated dataset. The server always decides whether a specific action is allowed. Manual resolution confirmation is exclusive to the requester, including for administrators.
 
-SLA exibe estados distintos: **Sem SLA**, **No prazo**, **Atrasado**, **Pausado — aguardando solicitante** e **Solução registrada — aguardando confirmação**. Não usar uma barra de progresso que sugira percentual de trabalho concluído.
+Internal notes use an amber block labeled **Internal note · support only**. They never appear for the requester role. Internal file uploads must be associated with an internal comment; marking a file separately is insufficient.
 
-## Estados para a implementação conectada
+SLA displays distinct states: **No SLA**, **On time**, **Overdue**, **Paused — awaiting requester**, and **Resolution recorded — awaiting confirmation**. Do not use a progress bar suggesting a percentage of completed work.
 
-| Situação               | Interface esperada                                                                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| Carregando             | Skeleton de tabela/painel e ações de envio desabilitadas durante a operação.                         |
-| Lista vazia            | “Nenhum chamado encontrado”, limpar filtros e abrir chamado se permitido. Implementado no protótipo. |
-| Sucesso                | Confirmação textual e atualização da entidade retornada. Simulado no protótipo.                      |
-| Validação              | Mensagem próxima ao campo, preservando conteúdo digitado; resumo acessível quando necessário.        |
-| Sessão expirada        | Uma tentativa coordenada de renovação; se falhar, tela de entrada.                                   |
-| Acesso negado          | Tela 403, caminho para voltar; esconder controles não substitui autorização.                         |
-| Recurso indisponível   | Tela 404 sem expor dados fora do escopo.                                                             |
-| Conflito de operação   | Explicar a resposta 409 e recarregar o chamado antes de oferecer outra transição.                    |
-| Limite de requisições  | Mensagem 429 com orientação para aguardar; sem tentativas automáticas ilimitadas.                    |
-| Falha de rede/servidor | Erro com tentar novamente, preservando o formulário.                                                 |
+## States for the connected implementation
 
-Os estados de rede e sessão são especificações para a próxima fase; não são encenados com chamadas falsas no protótipo.
+| Situation              | Expected interface                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| Loading                | Table/panel skeleton and disabled submission actions during the operation.                         |
+| Empty list             | “No tickets found”, clear filters, and create a ticket if permitted. Implemented in the prototype. |
+| Success                | Text confirmation and update from the returned entity. Simulated in the prototype.                 |
+| Validation             | Message near the field, preserving entered values; accessible summary where needed.                |
+| Expired session        | One coordinated renewal attempt; if it fails, show login.                                          |
+| Access denied          | 403 page with a way back; hiding controls does not replace authorization.                          |
+| Resource unavailable   | 404 page without exposing out-of-scope data.                                                       |
+| Operation conflict     | Explain the 409 and reload the ticket before offering another transition.                          |
+| Rate limit             | 429 message asking the user to wait; no unlimited automatic retries.                               |
+| Network/server failure | Error with retry, preserving the form.                                                             |
+
+Network and session states describe the connected implementation; the standalone prototype does not stage them through fake API calls.

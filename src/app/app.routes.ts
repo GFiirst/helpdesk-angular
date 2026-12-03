@@ -3,12 +3,11 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'entrar',
+    redirectTo: 'login',
     pathMatch: 'full',
   },
   {
     path: '',
-    loadChildren: () =>
-      import('./features/auth/auth.routes').then((module) => module.authRoutes),
+    loadChildren: () => import('./features/auth/auth.routes').then((module) => module.authRoutes),
   },
 ];

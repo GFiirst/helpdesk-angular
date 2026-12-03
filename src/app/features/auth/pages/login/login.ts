@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { LoginCredentials } from '../../../../core/auth/auth.models';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../../core/notifications/alert.service';
 import { finalize } from 'rxjs';
@@ -20,11 +19,7 @@ export class Login {
   readonly form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.email,
-        Validators.maxLength(255),
-      ],
+      validators: [Validators.required, Validators.email, Validators.maxLength(255)],
     }),
     password: new FormControl('', {
       nonNullable: true,
@@ -32,7 +27,7 @@ export class Login {
     }),
   });
 
-  entrar() {
+  onSubmit() {
     if (this.isSubmitting()) {
       return;
     }
@@ -54,11 +49,9 @@ export class Login {
         }),
       )
       .subscribe({
-        next: (response) => {
-
-        },
+        next: (response) => {},
         error: (error: unknown) => {
-          void this.alertService.showApiError(error, "Não foi possivel entrar");
+          void this.alertService.showApiError(error, 'Unable to sign in');
         },
       });
   }

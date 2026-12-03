@@ -1,54 +1,54 @@
-# Contrato para o frontend
+# Frontend API contract
 
-Leitura do backend local em 02/12/2026. Referências: `docs/openapi.yaml`, `docs/system-flow.md` e código de `src/` do projeto `helpdesk-nestjs`. Base padrão: `http://localhost:4321`, configurável por `PORT`. Swagger em `/docs` quando `NODE_ENV=development`. Não existe prefixo `/api` no bootstrap examinado.
+Based on a local backend review on December 2, 2026. References: `docs/openapi.yaml`, `docs/system-flow.md`, and the `src/` code in `helpdesk-nestjs`. Default base URL: `http://localhost:4321`, configurable through `PORT`. Swagger is available at `/docs` when `NODE_ENV=development`. The reviewed bootstrap has no `/api` prefix.
 
-## Mudanças planejadas no protótipo
+## Planned prototype changes
 
-O contrato atual descrito abaixo continua implementado como antes. A revisão do protótipo antecipa **Pendências**, criação por perfil em `/user/*`, pesquisa de pessoas para equipes, limites de descrição e endereço completo e edição das filiais, com consulta no Google Maps dentro da modal de detalhes. O contrato futuro está em [evolucao-api.md](evolucao-api.md). Essas rotas e validações ainda precisam ser implementadas no backend.
+The current contract below describes the existing implementation. The prototype anticipates **My work**, user creation by role under `/user/*`, team member search, description limits, and full branch addresses and editing with a Google Maps lookup inside the details dialog. The future contract is in [api-evolution.md](api-evolution.md). These endpoints and validations still need backend implementation.
 
-Atendentes (`agent`) já podem abrir chamados para si por `POST /tickets`, além de atender os chamados autorizados. Ser solicitante não atribui automaticamente o atendimento à mesma pessoa.
+Agents (`agent`) can already create their own tickets with `POST /tickets`, as well as handle authorized tickets. Being the requester does not automatically assign the same person as the agent.
 
-## Sessão e contexto
+## Session and context
 
-A modal **Meu perfil** e a identidade no rodapé da sidebar antecipam `GET/PATCH /users/me`, detalhados em [evolucao-api.md](evolucao-api.md). Essas rotas ainda não existem no backend; não enviar alterações de perfil a `/auth/validate` nem usar as rotas administrativas de criação para autoedição.
+The **My profile** dialog and sidebar identity anticipate `GET/PATCH /users/me`, described in [api-evolution.md](api-evolution.md). These endpoints do not yet exist in the backend. Do not send profile updates to `/auth/validate` or use administrative creation endpoints for self-service editing.
 
-| Operação                     | Corpo/resultado relevante                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/login`           | `{ email, password }` → `{ expiresAt, userInfo: { id, email, roles } }` e cookies HttpOnly                       |
-| `GET /auth/validate`         | `{ id, email, roles }`                                                                                           |
-| `POST /auth/refresh`         | Cookie de renovação → `{ expiresAt }` e novo cookie de acesso                                                    |
-| `POST /auth/logout`          | Revoga sessão e limpa cookies; idempotente                                                                       |
-| `POST /auth/forgot-password` | `{ email }`; confirmação genérica mesmo se a conta não existir; pode retornar 503 por indisponibilidade do envio |
-| `POST /auth/reset-password`  | `{ token, newPassword }`; senha de 5 a 100 caracteres; revoga sessões                                            |
-| `POST /auth/sign-up`         | `{ name, email, password, branches: UUID[] }`; exige autorização para criar usuário                              |
+| Operation                    | Relevant request/response                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`           | `{ email, password }` → `{ expiresAt, userInfo: { id, email, roles } }` and HttpOnly cookies                            |
+| `GET /auth/validate`         | `{ id, email, roles }`                                                                                                  |
+| `POST /auth/refresh`         | Refresh cookie → `{ expiresAt }` and a new access cookie                                                                |
+| `POST /auth/logout`          | Revokes the session and clears cookies; idempotent                                                                      |
+| `POST /auth/forgot-password` | `{ email }`; generic confirmation even when the account does not exist; may return 503 if email delivery is unavailable |
+| `POST /auth/reset-password`  | `{ token, newPassword }`; password length 5–100 characters; revokes sessions                                            |
+| `POST /auth/sign-up`         | `{ name, email, password, branches: UUID[] }`; requires authorization to create a user                                  |
 
-Cookies `access_token` e `refresh_token` não devem ser lidos pelo JavaScript nem copiados para localStorage. Na futura integração Angular, enviar `withCredentials: true`. O backend habilita CORS com credenciais e origens explícitas em `ORIGIN`; configurar a origem usada pelo frontend. O protótipo não usa autenticação nem armazena senhas.
+JavaScript must not read the `access_token` and `refresh_token` cookies or copy them into localStorage. Angular API requests must use `withCredentials: true`. The backend enables credentialed CORS with explicit origins in `ORIGIN`; configure the frontend origin there. The standalone prototype does not authenticate or store passwords.
 
-A renovação deve ser coordenada para evitar múltiplos refresh simultâneos e repetida no máximo uma vez por requisição elegível. Não tentar renovar indefinidamente, nem aplicar o fluxo aos próprios endpoints de login/refresh. Reenviar mutações somente quando o 401 tiver ocorrido antes de executar a operação; não repetir POST após timeout de rede incerto.
+Coordinate renewal to prevent simultaneous refresh calls and retry an eligible request at most once. Do not renew indefinitely or apply renewal to the login and refresh endpoints themselves. Replay mutations only when the 401 occurs before execution; do not retry a POST after an uncertain network timeout.
 
-## Chamados
+## Tickets
 
-| Tela/ação           | Endpoint                              | Dados                                                        |
-| ------------------- | ------------------------------------- | ------------------------------------------------------------ |
-| Listar              | `GET /tickets`                        | Filtros abaixo e resposta paginada                           |
-| Consultar           | `GET /tickets/:ticketId`              | Chamado e indicadores de SLA                                 |
-| Criar               | `POST /tickets`                       | Obrigatórios: `title`, `description`, `branchId`             |
-| Editar              | `PATCH /tickets/:ticketId`            | Somente `title`, `description`, `categoryId` (aceita `null`) |
-| Atribuir/transferir | `PATCH /tickets/:ticketId/assignment` | `teamId`, `assignedToId`; `null` remove vínculo              |
-| Alterar prioridade  | `POST /tickets/:ticketId/priority`    | `{ priority, reason }`                                       |
-| Iniciar             | `POST /tickets/:ticketId/start`       | Sem corpo; exige equipe e atendente válidos                  |
-| Aguardar            | `POST /tickets/:ticketId/wait`        | `{ pendingReason, reason }`                                  |
-| Retomar             | `POST /tickets/:ticketId/resume`      | Sem corpo                                                    |
-| Resolver            | `POST /tickets/:ticketId/resolve`     | `{ resolution }`                                             |
-| Reabrir             | `POST /tickets/:ticketId/reopen`      | `{ reason }`; exige atribuição válida                        |
-| Confirmar solução   | `POST /tickets/:ticketId/close`       | Sem corpo; somente solicitante                               |
-| Cancelar            | `POST /tickets/:ticketId/cancel`      | `{ reason }`                                                 |
+| Screen/action      | Endpoint                              | Data                                                       |
+| ------------------ | ------------------------------------- | ---------------------------------------------------------- |
+| List               | `GET /tickets`                        | Filters below and a paginated response                     |
+| View               | `GET /tickets/:ticketId`              | Ticket and SLA indicators                                  |
+| Create             | `POST /tickets`                       | Required: `title`, `description`, `branchId`               |
+| Edit               | `PATCH /tickets/:ticketId`            | Only `title`, `description`, `categoryId` (`null` allowed) |
+| Assign/transfer    | `PATCH /tickets/:ticketId/assignment` | `teamId`, `assignedToId`; `null` removes the assignment    |
+| Change priority    | `POST /tickets/:ticketId/priority`    | `{ priority, reason }`                                     |
+| Start              | `POST /tickets/:ticketId/start`       | No body; requires a valid team and agent                   |
+| Hold               | `POST /tickets/:ticketId/wait`        | `{ pendingReason, reason }`                                |
+| Resume             | `POST /tickets/:ticketId/resume`      | No body                                                    |
+| Resolve            | `POST /tickets/:ticketId/resolve`     | `{ resolution }`                                           |
+| Reopen             | `POST /tickets/:ticketId/reopen`      | `{ reason }`; requires a valid assignment                  |
+| Confirm resolution | `POST /tickets/:ticketId/close`       | No body; requester only                                    |
+| Cancel             | `POST /tickets/:ticketId/cancel`      | `{ reason }`                                               |
 
-Campos opcionais de criação: `requesterId`, `categoryId`, `teamId`, `priority`, `relatedTicketId`, `slaPolicyId`. Título de 1 a 200 caracteres, descrição não vazia. Identificadores são UUIDs; o número amigável vem em `number`, distinto do `id`. A criação para outra pessoa exige `ticket_on_behalf` e valida o vínculo com a filial. Prioridade inicial padrão `medium`; a criação permite prioridade e SLA sem exigir a permissão de alteração posterior de prioridade. A política deve estar ativa e corresponder à prioridade inicial. O solicitante padrão é o usuário autenticado.
+Optional creation fields: `requesterId`, `categoryId`, `teamId`, `priority`, `relatedTicketId`, `slaPolicyId`. Titles contain 1–200 characters; descriptions must not be empty. Identifiers are UUIDs; the human-readable ticket number is `number`, separate from `id`. Creating for someone else requires `ticket_on_behalf` and checks branch membership. The default initial priority is `medium`. Creation accepts priority and SLA without requiring the permission used for later priority changes. The policy must be active and match the initial priority. The authenticated user is the default requester.
 
-Filtros reais de listagem: `search` (título, descrição ou número), `status`, `priority`, `teamId`, `assignedToId`, `requesterId`, `branchId`, `categoryId`, `unassigned`, `isOverdue`, `createdFrom`, `createdTo`, `page`, `pageSize`. Datas em ISO; booleanos na query como `true`/`false`. Ordenação fixa por criação decrescente e ID decrescente; não há parâmetro de ordenação arbitrária. O protótipo implementa um subconjunto visual desses filtros.
+Actual list filters: `search` (title, description, or number), `status`, `priority`, `teamId`, `assignedToId`, `requesterId`, `branchId`, `categoryId`, `unassigned`, `isOverdue`, `createdFrom`, `createdTo`, `page`, `pageSize`. Dates use ISO format; query booleans use `true`/`false`. Ordering is fixed to creation descending, then ID descending; there is no arbitrary sorting parameter. The prototype implements a visual subset of these filters.
 
-Listagens de chamados, comentários, anexos, histórico, pausas e catálogos usam:
+Ticket, comment, attachment, history, pause, and catalog lists use:
 
 ```json
 {
@@ -60,87 +60,87 @@ Listagens de chamados, comentários, anexos, histórico, pausas e catálogos usa
 }
 ```
 
-`page` inicia em 1; `pageSize` padrão 20, máximo 100. A lista de filiais é uma exceção: retorna array. Não calcular o total da fila usando apenas `items.length` da primeira página.
+`page` starts at 1; `pageSize` defaults to 20 and has a maximum of 100. The branch list is an exception and returns an array. Do not calculate the entire queue size from the first page's `items.length`.
 
-Os dados do chamado incluem IDs de relacionamentos, não objetos completos de solicitante, categoria e atendente. Resolver nomes de categorias/equipes pelos catálogos, e de membros pela consulta da equipe. Nomes e avatares do protótipo são dados fictícios de apresentação. Não presumir que a resposta já os fornece.
+Ticket data contains relationship IDs rather than complete requester, category, and agent objects. Resolve category and team names from catalogs, and member names through the team lookup. Prototype names and avatars are fictional presentation data; do not assume the response already provides them.
 
-## Estados e regras
+## States and rules
 
-| Valor da API  | Rótulo         |
-| ------------- | -------------- |
-| `open`        | Aberto         |
-| `in_progress` | Em atendimento |
-| `pending`     | Aguardando     |
-| `resolved`    | Resolvido      |
-| `closed`      | Encerrado      |
-| `cancelled`   | Cancelado      |
+| API value     | Label       |
+| ------------- | ----------- |
+| `open`        | Open        |
+| `in_progress` | In progress |
+| `pending`     | On hold     |
+| `resolved`    | Resolved    |
+| `closed`      | Closed      |
+| `cancelled`   | Cancelled   |
 
-Prioridades: `low` (baixa), `medium` (média), `high` (alta), `critical` (crítica). Motivos de espera: `awaiting_requester`, `awaiting_supplier`, `scheduled_work`.
+Priorities: `low`, `medium`, `high`, `critical`. Hold reasons: `awaiting_requester`, `awaiting_supplier`, `scheduled_work`.
 
-- O estado não é um campo editável via PATCH genérico. Usar a operação correspondente e renderizar a entidade retornada.
-- Atribuir e iniciar são etapas distintas. Sem atendente válido, não iniciar. Remover atendente durante atendimento/espera devolve o chamado para `open`.
-- O solicitante edita título, descrição e categoria apenas em `open`; suporte autorizado pode editar em estados não terminais.
-- Espera pode mudar de motivo permanecendo em `pending`. Resposta pública do solicitante em `awaiting_requester` retoma o chamado automaticamente.
-- Solução vira uma mensagem pública e define `resolvedAt`. Mensagem comum em `resolved` não reabre: usar `/reopen`.
-- Apenas o solicitante confirma a solução manualmente. Fechamento automático depende de `TICKET_AUTO_CLOSE_HOURS`; valor padrão 0 o desabilita. Não inventar um prazo fixo na interface.
-- `closed` e `cancelled` são somente leitura. Uma nova demanda pode indicar `relatedTicketId`.
-- Justificativas de reabertura, cancelamento, espera e prioridade são obrigatórias; `reason` tem no máximo 1000 caracteres.
+- Status is not editable through a generic PATCH. Call the corresponding operation and render the returned entity.
+- Assignment and starting work are separate steps. Do not start without a valid agent. Removing an agent while in progress or on hold returns the ticket to `open`.
+- Requesters edit title, description, and category only in `open`; authorized support staff can edit in nonterminal states.
+- A hold reason can change while the ticket remains `pending`. A public requester reply during `awaiting_requester` automatically resumes work.
+- Resolution creates a public message and sets `resolvedAt`. A regular message in `resolved` does not reopen the ticket; use `/reopen`.
+- Only the requester manually confirms resolution. Automatic closure depends on `TICKET_AUTO_CLOSE_HOURS`; the default, 0, disables it. Do not invent a fixed UI deadline.
+- `closed` and `cancelled` are read-only. A new request can reference `relatedTicketId`.
+- Reasons for reopening, cancellation, hold, and priority changes are required; `reason` has a maximum of 1,000 characters.
 
-## Conversa e arquivos
+## Conversation and files
 
-| Endpoint                                                    | Uso                                                            |
-| ----------------------------------------------------------- | -------------------------------------------------------------- |
-| `GET/POST /tickets/:ticketId/comments`                      | Ler/enviar `{ content, isInternal? }`                          |
-| `GET /tickets/:ticketId/history`                            | Histórico automático; filtro opcional `eventType`              |
-| `GET /tickets/:ticketId/sla-pauses`                         | Intervalos de pausa somente leitura                            |
-| `GET /tickets/:ticketId/attachments`                        | Metadados dos arquivos acessíveis                              |
-| `POST /tickets/:ticketId/attachments`                       | Multipart: `file` e `commentId` opcional                       |
-| `GET /tickets/:ticketId/attachments/:attachmentId/download` | Download autenticado, não usar chave de armazenamento como URL |
+| Endpoint                                                    | Purpose                                                   |
+| ----------------------------------------------------------- | --------------------------------------------------------- |
+| `GET/POST /tickets/:ticketId/comments`                      | Read/send `{ content, isInternal? }`                      |
+| `GET /tickets/:ticketId/history`                            | Automatic history; optional `eventType` filter            |
+| `GET /tickets/:ticketId/sla-pauses`                         | Read-only pause intervals                                 |
+| `GET /tickets/:ticketId/attachments`                        | Metadata for accessible files                             |
+| `POST /tickets/:ticketId/attachments`                       | Multipart: `file` and optional `commentId`                |
+| `GET /tickets/:ticketId/attachments/:attachmentId/download` | Authenticated download; do not use a storage key as a URL |
 
-Para anexar a uma mensagem: criar o comentário, obter seu ID e enviar o arquivo com `commentId`. São operações separadas; se o upload falhar, manter a mensagem publicada e permitir tentar o arquivo novamente. Arquivos internos herdam a visibilidade do comentário interno. A API filtra notas, arquivos e eventos internos antes da paginação.
+To attach a file to a message, first create the comment, obtain its ID, and upload the file with `commentId`. These are separate operations. If upload fails, keep the published comment and allow retrying the file. Internal files inherit visibility from the internal comment. The API filters internal notes, files, and events before pagination.
 
-Extensões aceitas no validador atual: PDF, PNG, JPG/JPEG, GIF, WEBP, DOCX, XLSX e TXT, com validação de conteúdo/MIME. Limite configurável por `FILE_MAX_BYTES`, padrão 10 MiB. A interface deve indicar o limite do ambiente; não assumir que o padrão é imutável. Tratar 413 (tamanho) e 415 (formato).
+Currently accepted extensions: PDF, PNG, JPG/JPEG, GIF, WEBP, DOCX, XLSX, and TXT, with content/MIME validation. The limit is configurable through `FILE_MAX_BYTES`, defaulting to 10 MiB. Display the environment's limit rather than assuming the default is immutable. Handle 413 (size) and 415 (format).
 
 ## SLA
 
-SLA é prazo de solução em minutos corridos, incluindo fins de semana. A duração é copiada da política na abertura. Alterar a política ou a prioridade depois não recalcula o prazo existente.
+SLA is an elapsed-minute resolution deadline, including weekends. Its duration is copied from the policy when the ticket is created. Later policy or priority changes do not recalculate the existing deadline.
 
-- `slaPolicyId=null`: sem SLA, sem pausas.
-- Somente `awaiting_requester` pausa a contagem durante espera; fornecedor e agendamento não pausam.
-- Retomar fecha a pausa e estende o vencimento pelo intervalo exato.
-- Resolver abre pausa `awaiting_closure`. Reabrir compensa esse intervalo sem reiniciar o prazo.
-- Encerrar/cancelar fecha a pausa sem estender. Resolvidos/encerrados usam `resolvedAt` para avaliar atraso.
-- `isOverdue` é calculado pela API. Usar o indicador e os dados de pausa retornados; não inferir atraso apenas com `Date.now() > slaDueAt`.
-- Não há alteração manual de pausas, calendário comercial, meta de primeira resposta ou aplicação retroativa de política.
+- `slaPolicyId=null`: no SLA and no pauses.
+- Only `awaiting_requester` pauses the clock while on hold; supplier and scheduled work do not.
+- Resuming closes the pause and extends the deadline by the exact interval.
+- Resolving opens an `awaiting_closure` pause. Reopening compensates for that interval without restarting the deadline.
+- Closing or cancelling ends the pause without extending the deadline. Resolved and closed tickets use `resolvedAt` to determine whether they were overdue.
+- The API calculates `isOverdue`. Use its indicator and pause data; do not infer overdue status solely from `Date.now() > slaDueAt`.
+- There is no manual pause editing, business calendar, first-response target, or retroactive policy application.
 
-## Cadastros
+## Catalogs and user creation
 
-| Recurso    | Operações e campos                                                                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Equipes    | `GET/POST /support-teams`, `GET/PATCH /support-teams/:id`; `name` até 120, `description?`, `isActive?`                                                |
-| Membros    | `GET /support-teams/:id/members`; `PUT/DELETE /support-teams/:id/members/:userId`                                                                     |
-| Categorias | `GET/POST /ticket-categories`, `GET/PATCH /ticket-categories/:id`; `name` até 120, `description?`, `parentId?`, `defaultTeamId?`, `isActive?`         |
-| Políticas  | `GET/POST /sla-policies`, `GET/PATCH /sla-policies/:id`; `name` até 120, `priority`, `resolutionMinutes` inteiro positivo até 2147483647, `isActive?` |
-| Filiais    | `GET /branches` público, `GET /branches/all` e `POST /branches/create` administrativos; criação `{ name }` até 200 caracteres                         |
-| Usuários   | Apenas criação autorizada em `POST /auth/sign-up`; `name` até 200, `email` até 255, `password` de 5 a 100, `branches` com ao menos um UUID v4         |
+| Resource   | Operations and fields                                                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Teams      | `GET/POST /support-teams`, `GET/PATCH /support-teams/:id`; `name` up to 120 characters, `description?`, `isActive?`                                             |
+| Members    | `GET /support-teams/:id/members`; `PUT/DELETE /support-teams/:id/members/:userId`                                                                               |
+| Categories | `GET/POST /ticket-categories`, `GET/PATCH /ticket-categories/:id`; `name` up to 120 characters, `description?`, `parentId?`, `defaultTeamId?`, `isActive?`      |
+| Policies   | `GET/POST /sla-policies`, `GET/PATCH /sla-policies/:id`; `name` up to 120 characters, `priority`, integer `resolutionMinutes` from 1 to 2147483647, `isActive?` |
+| Branches   | Public `GET /branches`, administrative `GET /branches/all` and `POST /branches/create`; creation `{ name }` up to 200 characters                                |
+| Users      | Authorized creation only through `POST /auth/sign-up`; `name` up to 200 characters, `email` up to 255, `password` 5–100, `branches` with at least one UUID v4   |
 
-Catálogos paginados aceitam `isActive`; políticas também aceitam `priority`. Usuários comuns consultam ativos; administradores do respectivo catálogo podem consultar inativos. Não há DELETE de equipe/categoria/política exposto: desativar via `isActive=false`. Exclusão lógica é conceito do modelo, não botão a inventar. Remover membro com chamados ativos exige transferir/desatribuir antes. A criação atual não recebe papel no DTO e atribui somente `user`. O novo seletor de perfil do protótipo depende das rotas planejadas em [evolucao-api.md](evolucao-api.md); não enviar esse perfil para `/auth/sign-up`.
+Paginated catalogs accept `isActive`; policies also accept `priority`. Regular users query active entries; the corresponding catalog administrators can query inactive ones. No team/category/policy DELETE is exposed: deactivate with `isActive=false`. Soft deletion is a model concept, not an operation to invent in the UI. Removing a member with active tickets requires transfer or unassignment first. Current creation does not accept a role in the DTO and assigns only `user`. The prototype's new role selector depends on the endpoints proposed in [api-evolution.md](api-evolution.md); do not send this role to `/auth/sign-up`.
 
-## Acesso e lacunas
+## Access and gaps
 
-Papéis padrão: `user`, `agent`, `manager`, `admin`. Autorização efetiva combina permissões CASL, filiais e equipes; o nome do papel sozinho não é suficiente. Solicitantes continuam vendo os próprios chamados após mudar de filial. Atendentes precisam de permissão e vínculo com equipe e filial; gestores operam nas próprias filiais; administradores têm escopo geral.
+Default roles: `user`, `agent`, `manager`, `admin`. Effective authorization combines CASL permissions, branches, and teams; the role name alone is insufficient. Requesters retain access to their own tickets after changing branches. Agents require permission and team/branch membership; managers operate within their branches; administrators have general scope.
 
-| Lacuna atual                                          | Consequência / caminho proposto                                                                                                                                                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login/validate só retornam `id`, `email`, `roles`     | Não há nome, permissões efetivas, filiais ou equipes da sessão. Antes de menus e seletores confiáveis, ampliar o contrato autenticado ou criar um endpoint de contexto. O seletor de perfil e os nomes do protótipo são demonstração. |
-| `UsersController` não expõe listagem/consulta         | Não existe `GET /users`. O protótipo já oculta UUIDs e antecipa seleção nominal. Implementar as consultas autorizadas planejadas para disponíveis da equipe e solicitantes antes de integrar esses seletores.                         |
-| Filiais públicas não equivalem às filiais do usuário  | Não liberar qualquer filial do catálogo como se fosse autorizada; obter os vínculos pelo contexto a ser implementado.                                                                                                                 |
-| Sem endpoints para papéis, permissões e departamentos | Manter essas áreas fora do frontend inicial.                                                                                                                                                                                          |
-| Sem endpoint de métricas globais ou séries temporais  | Obter contagens atuais por consultas filtradas com `pageSize=1` e `totalItems`; projetar backend específico se houver necessidade de agregações.                                                                                      |
-| Sem notificações/realtime                             | Atualizar após ações e oferecer recarregar; não desenhar uma central de notificações funcional inexistente.                                                                                                                           |
+| Current gap                                            | Consequence / proposed approach                                                                                                                                                                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login/validate return only `id`, `email`, `roles`      | Session data lacks names, effective permissions, branches, and teams. Extend the authenticated contract or add a context endpoint before building reliable menus and selectors. Prototype roles and names are demonstration data. |
+| `UsersController` exposes no list/lookup               | There is no `GET /users`. The prototype hides UUIDs and anticipates named selection. Implement the proposed authorized team-candidate and requester lookups before integrating these selectors.                                   |
+| Public branches are not the user's authorized branches | Do not allow every catalog branch as if it were authorized; obtain memberships from the future context endpoint.                                                                                                                  |
+| No role, permission, or department endpoints           | Keep these areas out of the initial frontend.                                                                                                                                                                                     |
+| No global-metric or time-series endpoint               | Obtain current counts with filtered queries using `pageSize=1` and `totalItems`; design a dedicated backend endpoint if aggregation is needed.                                                                                    |
+| No notifications/realtime                              | Refresh after actions and offer reload; do not present a functional notification center that does not exist.                                                                                                                      |
 
-Filiais administrativas ainda têm regra adicional nos services de filiais; ser `admin` no menu não garante que a operação será aceita. A interface deve tratar 403/409, sem prometer autorização pelo papel.
+Administrative branches have an additional service-level rule. An `admin` menu role does not guarantee that an operation will succeed. Handle 403/409 rather than promising access based only on role.
 
-## Erros
+## Errors
 
-O filtro HTTP retorna `{ statusCode, error, message, path, timestamp }`; `message` pode ser string ou array. Tratar 400 por validação, 401 por sessão, 403 por acesso, 404 por recurso, 409 por conflito, 413/415 por upload, 429 por limite e 5xx por indisponibilidade. Campos desconhecidos são rejeitados: enviar apenas os campos do DTO, sem nomes, avatares, rótulos ou estado de interface.
+The HTTP filter returns `{ statusCode, error, message, path, timestamp }`; `message` can be a string or an array. Handle 400 for validation, 401 for session failures, 403 for access, 404 for missing resources, 409 for conflicts, 413/415 for uploads, 429 for rate limits, and 5xx for unavailability. Unknown fields are rejected: send only DTO fields, excluding names, avatars, labels, and UI state that are not part of the DTO.
