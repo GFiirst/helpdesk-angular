@@ -15,6 +15,8 @@ export class AuthService {
 
   private validationRequest: Observable<AuthUser | null> | null = null;
 
+  private refreshRequest: Observable<unknown> | null = null;
+
   readonly user = this.userState.asReadonly();
 
   login(credentials: LoginCredentials) {
@@ -41,6 +43,32 @@ export class AuthService {
           this.userState.set(user);
         }),
       );
+  }
+
+  refresh(): Observable<unknown> {
+    if (!this.refreshRequest) {
+      this.refreshRequest = this.http
+        .post<unknown>(
+          `${this.authUrl}/refresh`,
+          null,
+          { withCredentials: true },
+        )
+        .pipe(
+          finalize(() => {
+            this.refreshRequest = null;
+          }),
+          shareReplay({
+            bufferSize: 1,
+            refCount: false,
+          }),
+        );
+    }
+
+    return this.refreshRequest;
+  }
+
+  clearSession(): void {
+    this.userState.set(null);
   }
 
   ensureSession(): Observable<AuthUser | null> {

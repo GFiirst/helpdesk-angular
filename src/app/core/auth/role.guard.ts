@@ -18,11 +18,9 @@ export const roleGuard: CanActivateFn = (route) => {
 
       const allowedRoles = route.data['roles'] as UserRole[] | undefined;
 
-      if (allowedRoles?.length && authService.hasAnyRole(allowedRoles)
-      ) {
+    if (allowedRoles?.length && !authService.hasAnyRole(allowedRoles)) {
         return router.createUrlTree(['/forbidden']);
-      }
-
+    }
       return true;
     }),
     catchError((error: unknown) => {
