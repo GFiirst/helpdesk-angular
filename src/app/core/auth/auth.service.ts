@@ -33,6 +33,14 @@ export class AuthService {
       );
   }
 
+  forgotPassword(email: string): Observable<unknown> {
+    return this.http.post<unknown>(
+      `${this.authUrl}/forgot-password`,
+      { email },
+      { withCredentials: true },
+    );
+  }
+
   validate() {
     return this.http
       .get<AuthUser>(`${this.authUrl}/validate`, {
