@@ -1,3 +1,5 @@
+export type UserRole = 'user' | 'agent' | 'manager' | 'admin';
+
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -6,5 +8,5 @@ export interface LoginCredentials {
 export interface AuthUser {
   id: string;
   email: string;
-  roles: string[];
+  roles: UserRole[];
 }

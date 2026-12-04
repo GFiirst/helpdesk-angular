@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import {Observable, catchError, finalize, of, shareReplay, tap, throwError} from 'rxjs';
 import { environment } from '../../../environments/environment.generated';
-import { AuthUser, LoginCredentials } from './auth.models';
+import { AuthUser, LoginCredentials, UserRole } from './auth.models';
 
 @Injectable({
   providedIn: 'root',
@@ -10,18 +11,74 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly authUrl = `${environment.apiUrl}/auth`;
 
+  private readonly userState = signal<AuthUser | null>(null);
+
+  private validationRequest: Observable<AuthUser | null> | null = null;
+
+  readonly user = this.userState.asReadonly();
+
   login(credentials: LoginCredentials) {
-    return this.http.post<{ userInfo: AuthUser }>(
-      `${this.authUrl}/login`,
-      credentials,
-      { withCredentials: true },
-    );
+    return this.http
+      .post<{ userInfo: AuthUser }>(
+        `${this.authUrl}/login`,
+        credentials,
+        { withCredentials: true },
+      )
+      .pipe(
+        tap((response) => {
+          this.userState.set(response.userInfo);
+        }),
+      );
   }
 
   validate() {
-    return this.http.get<AuthUser>(
-      `${this.authUrl}/validate`,
-      { withCredentials: true },
+    return this.http
+      .get<AuthUser>(`${this.authUrl}/validate`, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((user) => {
+          this.userState.set(user);
+        }),
+      );
+  }
+
+  ensureSession(): Observable<AuthUser | null> {
+    const user = this.user();
+
+    if (user) {
+      return of(user);
+    }
+
+    if (this.validationRequest) {
+      return this.validationRequest;
+    }
+
+    this.validationRequest = this.validate().pipe(
+      catchError((error: unknown) => {
+        if (
+          error instanceof HttpErrorResponse &&
+          error.status === 401
+        ) {
+          this.userState.set(null);
+          return of(null);
+        }
+
+        return throwError(() => error);
+      }),
+      finalize(() => {
+        this.validationRequest = null;
+      }),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+    return this.validationRequest;
+  }
+
+  hasAnyRole(allowedRoles: readonly UserRole[]): boolean {
+    return (
+      this.user()?.roles.some((role) => allowedRoles.includes(role))
+      ?? false
     );
   }
 }

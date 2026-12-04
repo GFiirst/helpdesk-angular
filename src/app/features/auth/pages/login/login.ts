@@ -3,6 +3,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../../core/notifications/alert.service';
 import { finalize } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,6 +13,7 @@ import { finalize } from 'rxjs';
 export class Login {
   private readonly authService = inject(AuthService);
   private readonly alertService = inject(AlertService);
+  private readonly router = inject(Router);
 
   readonly showPassword = signal(false);
   readonly isSubmitting = signal(false);
@@ -49,7 +51,9 @@ export class Login {
         }),
       )
       .subscribe({
-        next: (response) => {},
+        next: () => {
+          void this.router.navigateByUrl('/overview');
+        },
         error: (error: unknown) => {
           void this.alertService.showApiError(error, 'Unable to sign in');
         },
