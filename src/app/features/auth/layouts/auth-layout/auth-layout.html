@@ -1,0 +1,53 @@
+<main class="min-h-dvh px-4 py-4 min-[37.5625rem]:px-5 min-[37.5625rem]:py-7.5 lg:px-8 lg:py-15">
+  <div
+    class="mx-auto grid w-full max-w-280 overflow-hidden rounded-[1.25rem] border border-border bg-surface min-[37.5625rem]:min-h-162.5 min-[37.5625rem]:grid-cols-2"
+  >
+    <aside
+      aria-labelledby="auth-intro-title"
+      class="hidden min-w-0 flex-col justify-between bg-navy p-7 text-white min-[37.5625rem]:flex lg:p-11"
+    >
+      <div>
+        <span class="block text-xl font-bold tracking-[-0.04em]">Helpdesk</span>
+        <span class="block text-[0.8125rem] leading-relaxed text-[#b9cee9]"> Support center </span>
+      </div>
+
+      <div class="py-10 lg:py-12">
+        <p class="text-xs font-bold tracking-[0.13em] text-[#9ddcfc] uppercase">
+          Conversations that solve problems
+        </p>
+        <h2
+          id="auth-intro-title"
+          class="mt-8 text-[2rem] leading-[1.17] font-bold tracking-tighter lg:mt-15 lg:text-[2.5rem]"
+        >
+          Support starts<br />
+          with a good connection.
+        </h2>
+        <p class="mt-5.5 text-base leading-relaxed text-[#c9d9ef]">
+          A place to ask for help, track support, and find solutions.
+        </p>
+
+        <div
+          aria-hidden="true"
+          class="mt-6.5 -rotate-3 rounded-xl border border-[#6482a6] bg-[#24466e] p-5.5"
+        >
+          <strong class="text-base font-bold">Ticket received</strong>
+          <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
+          <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
+          <span
+            class="inline-flex rounded-full bg-blue-soft px-3 py-1 text-xs leading-relaxed font-semibold text-primary"
+          >
+            Ready to help
+          </span>
+        </div>
+      </div>
+
+      <p class="text-[0.8125rem] leading-relaxed text-[#c9d9ef]">Support center · Helpdesk</p>
+    </aside>
+
+    <div
+        class="min-w-0 self-center px-6 py-8 min-[37.5625rem]:px-7 min-[37.5625rem]:py-9 lg:px-11 lg:py-14.5"
+    >
+        <router-outlet/>
+    </div>
+  </div>
+</main>

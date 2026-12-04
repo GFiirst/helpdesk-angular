@@ -1,163 +1,110 @@
-<main class="min-h-dvh px-4 py-4 min-[37.5625rem]:px-5 min-[37.5625rem]:py-7.5 lg:px-8 lg:py-15">
-  <div
-    class="mx-auto grid w-full max-w-280 overflow-hidden rounded-[1.25rem] border border-border bg-surface min-[37.5625rem]:min-h-162.5 min-[37.5625rem]:grid-cols-2"
+<section
+  aria-labelledby="login-title"
+  class="min-w-0 self-center px-6 py-8 min-[37.5625rem]:px-7 min-[37.5625rem]:py-9 lg:px-11 lg:py-14.5"
+>
+  <p class="mb-2 text-xs font-bold tracking-[0.13em] text-primary uppercase">Welcome back</p>
+  <h1
+    id="login-title"
+    class="text-[1.8rem] leading-[1.2] font-bold tracking-[-0.045em] text-navy"
   >
-    <aside
-      aria-labelledby="login-intro-title"
-      class="hidden min-w-0 flex-col justify-between bg-navy p-7 text-white min-[37.5625rem]:flex lg:p-11"
-    >
-      <div>
-        <span class="block text-xl font-bold tracking-[-0.04em]">Helpdesk</span>
-        <span class="block text-[0.8125rem] leading-relaxed text-[#b9cee9]"> Support center </span>
-      </div>
+    Sign in to your workspace.
+  </h1>
+  <p class="mt-3 text-base leading-relaxed text-muted">
+    Track your tickets and talk to the team.
+  </p>
 
-      <div class="py-10 lg:py-12">
-        <p class="text-xs font-bold tracking-[0.13em] text-[#9ddcfc] uppercase">
-          Conversations that solve problems
-        </p>
-        <h2
-          id="login-intro-title"
-          class="mt-8 text-[2rem] leading-[1.17] font-bold tracking-tighter lg:mt-15 lg:text-[2.5rem]"
-        >
-          Support starts<br />
-          with a good connection.
-        </h2>
-        <p class="mt-5.5 text-base leading-relaxed text-[#c9d9ef]">
-          A place to ask for help, track support, and find solutions.
-        </p>
+  <form class="mt-5" [formGroup]="form" (ngSubmit)="onSubmit()" aria-labelledby="login-title">
+    <div>
+      <label for="login-email" class="block text-sm font-semibold text-foreground">
+        Email
+      </label>
+      <input
+        id="login-email"
+        name="email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        inputmode="email"
+        autocapitalize="none"
+        spellcheck="false"
+        maxlength="255"
+        required
+        placeholder="you@example.com"
+        class="mt-1.75 block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="mt-2 text-sm text-danger">Enter a valid email address.</p>
+      }
+    </div>
 
-        <div
-          aria-hidden="true"
-          class="mt-6.5 -rotate-3 rounded-xl border border-[#6482a6] bg-[#24466e] p-5.5"
-        >
-          <strong class="text-base font-bold">Ticket received</strong>
-          <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
-          <div class="my-3.75 h-2 w-[65%] rounded-lg bg-[#7ea9d3]"></div>
-          <span
-            class="inline-flex rounded-full bg-blue-soft px-3 py-1 text-xs leading-relaxed font-semibold text-primary"
-          >
-            Ready to help
-          </span>
-        </div>
-      </div>
+    <div class="mt-5">
+      <label for="login-password" class="block text-sm font-semibold text-foreground">
+        Password
+      </label>
 
-      <p class="text-[0.8125rem] leading-relaxed text-[#c9d9ef]">Support center · Helpdesk</p>
-    </aside>
+      <div class="relative mt-1.75">
+        <input
+          id="login-password"
+          name="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+          class="block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface py-2.5 pr-12 pl-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        />
 
-    <section
-      aria-labelledby="login-title"
-      class="min-w-0 self-center px-6 py-8 min-[37.5625rem]:px-7 min-[37.5625rem]:py-9 lg:px-11 lg:py-14.5"
-    >
-      <p class="mb-2 text-xs font-bold tracking-[0.13em] text-primary uppercase">Welcome back</p>
-      <h1
-        id="login-title"
-        class="text-[1.8rem] leading-[1.2] font-bold tracking-[-0.045em] text-navy"
-      >
-        Sign in to your workspace.
-      </h1>
-      <p class="mt-3 text-base leading-relaxed text-muted">
-        Track your tickets and talk to the team.
-      </p>
-
-      <form class="mt-5" [formGroup]="form" (ngSubmit)="onSubmit()" aria-labelledby="login-title">
-        <div>
-          <label for="login-email" class="block text-sm font-semibold text-foreground">
-            Email
-          </label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            formControlName="email"
-            autocomplete="username"
-            inputmode="email"
-            autocapitalize="none"
-            spellcheck="false"
-            maxlength="255"
-            required
-            placeholder="you@example.com"
-            class="mt-1.75 block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          />
-          @if (form.controls.email.touched && form.controls.email.invalid) {
-            <p class="mt-2 text-sm text-danger">Enter a valid email address.</p>
-          }
-        </div>
-
-        <div class="mt-5">
-          <label for="login-password" class="block text-sm font-semibold text-foreground">
-            Password
-          </label>
-
-          <div class="relative mt-1.75">
-            <input
-              id="login-password"
-              name="password"
-              [type]="showPassword() ? 'text' : 'password'"
-              formControlName="password"
-              autocomplete="current-password"
-              required
-              class="block min-h-11 w-full rounded-[0.4375rem] border border-[#acbbd0] bg-surface py-2.5 pr-12 pl-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            />
-
-            <button
-              type="button"
-              (click)="showPassword.set(!showPassword())"
-              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-              aria-controls="login-password"
-              class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                class="size-5"
-              >
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                <circle cx="12" cy="12" r="3" />
-
-                @if (!showPassword()) {
-                  <path d="m3 3 18 18" />
-                }
-              </svg>
-            </button>
-          </div>
-
-          @if (form.controls.password.touched && form.controls.password.invalid) {
-            <p class="mt-2 text-sm text-danger">Enter your password.</p>
-          }
-        </div>
-
-        <button
-          type="submit"
-          class="mt-6 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-primary bg-primary px-4.25 py-2.5 text-sm font-semibold text-white shadow-[0_0.1875rem_0.5rem_#1d4ed820] transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-        >
-          Sign in
-        </button>
-      </form>
-
-      <div class="mt-4.5 text-center text-sm">
         <button
           type="button"
-          disabled
-          title="Password recovery coming soon"
-          aria-describedby="password-recovery-hint"
-          class="cursor-not-allowed text-muted"
+          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          aria-controls="login-password"
+          class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Forgot my password
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="size-5"
+          >
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+
+            @if (!showPassword()) {
+              <path d="m3 3 18 18" />
+            }
+          </svg>
         </button>
-        <span id="password-recovery-hint" class="sr-only">
-          Password recovery is not available yet.
-        </span>
       </div>
 
-      <p class="mt-7 rounded-lg bg-blue-soft px-4.5 py-4 text-sm leading-relaxed text-[#274c87]">
-        Access is provided by your organization. If you need an account, contact your administrator.
-      </p>
-    </section>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="mt-2 text-sm text-danger">Enter your password.</p>
+      }
+    </div>
+
+    <button
+      type="submit"
+      class="mt-6 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-primary bg-primary px-4.25 py-2.5 text-sm font-semibold text-white shadow-[0_0.1875rem_0.5rem_#1d4ed820] transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+    >
+      Sign in
+    </button>
+  </form>
+
+  <div class="mt-4.5 text-center text-sm">
+    <a
+      routerLink="/forgot-password"
+      class="font-semibold text-primary hover:underline"
+    >
+      Forgot my password
+    </a>
   </div>
-</main>
+
+  <p class="mt-7 rounded-lg bg-blue-soft px-4.5 py-4 text-sm leading-relaxed text-[#274c87]">
+    Access is provided by your organization. If you need an account, contact your administrator.
+  </p>
+</section>
+
