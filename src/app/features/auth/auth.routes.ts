@@ -20,6 +20,12 @@ export const authRoutes: Routes = [
             (module) => module.ForgotPassword,
           ),
       },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./pages/reset-password/reset-password')
+            .then((module) => module.ResetPassword),
+      }
     ],
   },
 ];

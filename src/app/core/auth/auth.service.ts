@@ -23,8 +23,7 @@ export class AuthService {
     return this.http
       .post<{ userInfo: AuthUser }>(
         `${this.authUrl}/login`,
-        credentials,
-        { withCredentials: true },
+        credentials
       )
       .pipe(
         tap((response) => {
@@ -36,8 +35,14 @@ export class AuthService {
   forgotPassword(email: string): Observable<unknown> {
     return this.http.post<unknown>(
       `${this.authUrl}/forgot-password`,
-      { email },
-      { withCredentials: true },
+      { email }
+    );
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<unknown> {
+    return this.http.post<unknown>(
+      `${this.authUrl}/reset-password`,
+      { token, newPassword }
     );
   }
 
@@ -58,8 +63,7 @@ export class AuthService {
       this.refreshRequest = this.http
         .post<unknown>(
           `${this.authUrl}/refresh`,
-          null,
-          { withCredentials: true },
+          null
         )
         .pipe(
           finalize(() => {
