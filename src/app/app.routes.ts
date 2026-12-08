@@ -21,7 +21,6 @@ export const routes: Routes = [
         .then((module) => module.Overview),
   },
   {
-    // Temporary route for testing administrator access.
     path: 'admin',
     canActivate: [roleGuard],
     data: {
