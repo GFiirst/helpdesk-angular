@@ -14,8 +14,8 @@ The **My profile** dialog and sidebar identity anticipate `GET/PATCH /users/me`,
 
 | Operation                    | Relevant request/response                                                                                               |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/login`           | `{ email, password }` → `{ expiresAt, userInfo: { id, email, roles } }` and HttpOnly cookies                            |
-| `GET /auth/validate`         | `{ id, email, roles }`                                                                                                  |
+| `POST /auth/login`           | `{ email, password }` → `{ expiresAt, userInfo: { id, name, email, roles } }` and HttpOnly cookies                      |
+| `GET /auth/validate`         | `{ id, name, email, roles }`                                                                                            |
 | `POST /auth/refresh`         | Refresh cookie → `{ expiresAt }` and a new access cookie                                                                |
 | `POST /auth/logout`          | Revokes the session and clears cookies; idempotent                                                                      |
 | `POST /auth/forgot-password` | `{ email }`; generic confirmation even when the account does not exist; may return 503 if email delivery is unavailable |

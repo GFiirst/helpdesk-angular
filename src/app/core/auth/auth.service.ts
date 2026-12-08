@@ -46,6 +46,12 @@ export class AuthService {
     );
   }
 
+  logout(): Observable<unknown> {
+    return this.http.post<unknown>(`${this.authUrl}/logout`, null).pipe(
+      tap(() => this.clearSession()),
+    );
+  }
+
   validate() {
     return this.http
       .get<AuthUser>(`${this.authUrl}/validate`, {

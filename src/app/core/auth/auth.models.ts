@@ -7,6 +7,7 @@ export interface LoginCredentials {
 
 export interface AuthUser {
   id: string;
+  name: string;
   email: string;
   roles: UserRole[];
 }

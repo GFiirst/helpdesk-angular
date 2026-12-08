@@ -14,21 +14,26 @@ export const routes: Routes = [
         .then((module) => module.authRoutes),
   },
   {
-    path: 'overview',
-    canActivate: [roleGuard],
+    path: '',
     loadComponent: () =>
-      import('./features/overview/pages/overview/overview')
-        .then((module) => module.Overview),
-  },
-  {
-    path: 'admin',
-    canActivate: [roleGuard],
-    data: {
-      roles: ['admin'],
-    },
-    loadComponent: () =>
-      import('./features/overview/pages/overview/overview')
-        .then((module) => module.Overview),
+      import('./layout/app-layout/app-layout').then((module) => module.AppLayout),
+    children: [
+      {
+        path: 'overview',
+        canActivate: [roleGuard],
+        loadComponent: () =>
+          import('./features/overview/pages/overview/overview')
+            .then((module) => module.Overview),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] },
+        loadComponent: () =>
+          import('./features/overview/pages/overview/overview')
+            .then((module) => module.Overview),
+      },
+    ],
   },
   {
     path: 'forbidden',
