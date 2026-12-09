@@ -1,0 +1,99 @@
+<dialog #dialog aria-labelledby="profile-title" (close)="closed.emit()"
+  (cancel)="onCancel($event)" (click)="onBackdropClick($event)"
+  class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-180 overflow-y-auto rounded-2xl border border-border bg-surface p-7 text-foreground shadow-[0_24px_100px_#102c5433] backdrop:bg-[#071a3899]">
+  <header class="flex items-start justify-between gap-5">
+    <h2 id="profile-title" class="mb-4 text-[1.375rem] font-bold tracking-tight text-navy">My profile</h2>
+    <button type="button" (click)="close()" [disabled]="isSaving()" aria-label="Close profile"
+      class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-blue-soft hover:text-navy focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">
+      <span aria-hidden="true" class="text-[2rem] leading-none">&times;</span>
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <p role="alert" class="mt-4 rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorMessage() }}</p>
+  }
+  @if (isLoading()) {
+    <p role="status" class="mt-6 text-sm text-muted">Loading your profile...</p>
+  } @else if (profile(); as currentProfile) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" [attr.aria-busy]="isSaving()" class="mt-4 rounded-[9px] border border-border p-5">
+      <h3 id="profile-details-title" class="mb-4.5 text-base font-bold text-navy">User details</h3>
+      <fieldset [disabled]="isSaving()" aria-labelledby="profile-details-title" class="min-w-0">
+        <div class="grid min-w-0 grid-cols-1 gap-5.5 min-[701px]:grid-cols-2">
+        <div class="min-w-0">
+          <label for="profile-name" class="block text-sm font-semibold">Full name</label>
+          <input id="profile-name" formControlName="name" autocomplete="name" maxlength="200" required
+            aria-describedby="profile-name-error" [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+            class="mt-2 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary" />
+          <p id="profile-name-error" class="mt-1 text-sm text-danger">
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              Enter a name with up to 200 characters.
+            }
+          </p>
+        </div>
+        <div>
+          <label for="profile-email" class="block text-sm font-semibold">Email</label>
+          <input id="profile-email" type="email" formControlName="email" autocomplete="email" maxlength="255" required
+            autocapitalize="none" spellcheck="false" aria-describedby="profile-email-error"
+            [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+            class="mt-2 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary" />
+          <p id="profile-email-error" class="mt-1 text-sm text-danger">
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              Enter a valid email address with up to 255 characters.
+            }
+          </p>
+        </div>
+        <div>
+          <label for="profile-password" class="block text-sm font-semibold">New password (optional)</label>
+          <input id="profile-password" type="password" formControlName="newPassword"
+            placeholder="Leave blank to keep the current password" autocomplete="new-password" minlength="6" maxlength="100" aria-describedby="profile-password-hint profile-password-error"
+            [attr.aria-invalid]="form.controls.newPassword.touched && form.controls.newPassword.invalid"
+            class="mt-2 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary" />
+          <p id="profile-password-error" class="mt-1 text-sm text-danger">
+            @if (form.controls.newPassword.touched && form.controls.newPassword.invalid) {
+              Use between 6 and 100 characters.
+            }
+          </p>
+        </div>
+        <div>
+          <label for="profile-confirmation" class="block text-sm font-semibold">Confirm new password</label>
+          <input id="profile-confirmation" (paste)="$event.preventDefault()" type="password" formControlName="confirmPassword"
+            placeholder="Repeat the new password" autocomplete="new-password" maxlength="100" aria-describedby="profile-confirmation-error"
+            [attr.aria-invalid]="form.controls.confirmPassword.touched && form.hasError('passwordMismatch')"
+            class="mt-2 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary disabled:bg-canvas disabled:opacity-60" />
+          <p id="profile-confirmation-error" class="mt-1 text-sm text-danger">
+            @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+              The passwords do not match.
+            }
+          </p>
+        </div>
+        </div>
+        <p id="profile-password-hint" class="mt-3 mb-4.5 text-[0.8125rem] leading-relaxed text-muted">
+          Passwords must contain 6–100 characters. Changing your email or password requires signing in again.
+          These changes require a sign-in within the past 5 minutes.
+        </p>
+        <button type="submit" [disabled]="isSaving()"
+          class="min-h-11 cursor-pointer rounded-lg border border-primary bg-primary px-4.25 py-2.5 shadow-[0_3px_8px_#1d4ed820] text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60">
+          {{ isSaving() ? 'Saving...' : 'Save details' }}
+        </button>
+      </fieldset>
+      @if (successMessage()) {
+        <p role="status" class="mt-3 text-sm text-success">{{ successMessage() }}</p>
+      }
+    </form>
+    <section aria-labelledby="profile-roles-title" class="mt-4 rounded-[9px] border border-border p-5">
+      <h3 id="profile-roles-title" class="text-base font-bold text-navy">Roles</h3>
+      <div class="mt-4.5 flex flex-wrap gap-2">
+        @for (role of currentProfile.roles; track role) {
+          <span class="rounded-full bg-blue-soft px-3 py-1 text-xs font-semibold text-primary">{{ role }}</span>
+        }
+      </div>
+      <p class="mt-3 text-[0.8125rem] text-muted">Roles are assigned by administrators.</p>
+    </section>
+  } @else {
+    <button type="button" (click)="loadProfile()" class="mt-4 min-h-11 cursor-pointer rounded-lg border border-border px-4 text-sm font-semibold">Try again</button>
+  }
+  <footer class="mt-6.5 flex justify-end gap-2.5">
+    <button type="button" (click)="close()" [disabled]="isSaving()"
+      class="min-h-11 cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50">Close</button>
+  </footer>
+</dialog>

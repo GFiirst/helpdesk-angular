@@ -3,9 +3,11 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { AlertService } from '../../core/notifications/alert.service';
+import { ProfileDialog } from '../../features/profile/components/profile-dialog/profile-dialog';
 
 @Component({
   selector: 'app-sidebar',
+  imports: [ProfileDialog],
   templateUrl: './sidebar.html',
   host: { class: 'block min-h-0' },
 })
@@ -16,6 +18,7 @@ export class Sidebar {
 
   readonly user = this.authService.user;
   readonly isLoggingOut = signal(false);
+  readonly isProfileOpen = signal(false);
 
   logout(): void {
     if (this.isLoggingOut()) {

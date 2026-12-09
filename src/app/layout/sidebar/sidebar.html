@@ -12,19 +12,21 @@
   </div>
 
   <div class="mt-6 flex shrink-0 items-center gap-1.5 border-t border-white/15 pt-3.5 md:mt-auto" [attr.aria-busy]="isLoggingOut()">
-    @if (user(); as currentUser) {
-      <div class="flex min-h-15 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-0.75 py-2">
-        <span aria-hidden="true" class="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-white/11 text-sm font-semibold uppercase">
-          {{ currentUser.name.charAt(0) }}
-        </span>
-        <div class="min-w-0">
-          <p class="truncate text-sm font-bold" [title]="currentUser.name">{{ currentUser.name }}</p>
-          <p class="mt-0.75 truncate text-[0.8125rem] text-[#c3d4ec]" [title]="currentUser.roles.join(', ')">
-            {{ currentUser.roles.join(', ') }}
-          </p>
-        </div>
-      </div>
-    }
+    <button type="button" (click)="isProfileOpen.set(true)" aria-label="Edit my profile"
+      class="flex min-h-15 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-0.75 py-2 text-left hover:bg-white/7 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky">
+      @if (user(); as currentUser) {
+          <span aria-hidden="true" class="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-white/11 text-sm font-semibold uppercase">
+            {{ currentUser.name.charAt(0) }}
+          </span>
+          <span class="min-w-0">
+            <span class="block truncate text-sm font-bold" [title]="currentUser.name">{{ currentUser.name }}</span>
+            <span class="mt-0.75 block truncate text-[0.8125rem] text-[#c3d4ec]" [title]="currentUser.roles.join(', ')">
+              {{ currentUser.roles.join(', ') }}
+            </span>
+          </span>
+      }
+    </button>
+  
     <button type="button" (click)="logout()" [disabled]="isLoggingOut()"
       [attr.aria-label]="isLoggingOut() ? 'Signing out...' : 'Sign out'"
       [title]="isLoggingOut() ? 'Signing out...' : 'Sign out'"
@@ -36,3 +38,9 @@
   </div>
   <span role="status" class="sr-only">{{ isLoggingOut() ? 'Signing out...' : '' }}</span>
 </aside>
+
+@if (isProfileOpen()) {
+  <app-profile-dialog
+    (closed)="isProfileOpen.set(false)"
+  />
+}

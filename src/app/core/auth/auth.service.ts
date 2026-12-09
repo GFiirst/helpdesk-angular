@@ -85,6 +85,10 @@ export class AuthService {
     return this.refreshRequest;
   }
 
+  updateUser(user: AuthUser): void {
+    this.userState.set(user);
+  }
+
   clearSession(): void {
     this.userState.set(null);
   }
