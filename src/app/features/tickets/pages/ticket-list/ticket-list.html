@@ -1,1 +1,136 @@
-<p>ticket-list works!</p>
+<section aria-labelledby="tickets-title">
+  <header class="mb-7 flex flex-wrap items-center justify-between gap-6">
+    <div>
+    <p class="mb-2 text-xs font-bold tracking-[0.13em] text-primary uppercase">Support center</p>
+    <h1 id="tickets-title" class="mb-3 text-[clamp(1.65rem,2.5vw,2.25rem)] leading-[1.2] font-bold tracking-[-0.045em] text-navy">{{ isSupport() ? 'All tickets' : 'My tickets' }}</h1>
+    <p class="text-base text-muted">Find a request and track its progress.</p>
+    </div>
+    <a routerLink="/tickets/new"
+      class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4.25 py-2.5 text-sm font-semibold text-white shadow-[0_3px_8px_#1d4ed820] hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <span aria-hidden="true">+</span> New ticket
+    </a>
+  </header>
+
+  <section aria-label="Ticket filters and results" class="mb-5.5 overflow-hidden rounded-xl border border-border bg-surface">
+    <form [formGroup]="form" (ngSubmit)="applyFilters()" class="border-b border-border">
+      <div class="grid grid-cols-1 gap-3.5 px-4.5 pt-5 pb-3.5 min-[701px]:grid-cols-2 min-[701px]:px-6 min-[1151px]:grid-cols-[minmax(190px,2fr)_repeat(3,minmax(130px,1fr))]">
+        <div class="min-w-0">
+          <label for="ticket-search" class="block text-sm font-semibold">Search tickets</label>
+          <input id="ticket-search" type="search" formControlName="search" maxlength="200" placeholder="Title, description, or number"
+            [attr.aria-describedby]="form.controls.search.touched && form.controls.search.invalid ? 'ticket-search-error' : null"
+            class="mt-1.75 min-h-11 w-full rounded-[7px] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary" />
+          @if (form.controls.search.touched && form.controls.search.invalid) {
+            <p id="ticket-search-error" class="mt-1 text-xs text-danger">Use up to 200 characters.</p>
+          }
+        </div>
+        <div>
+          <label for="ticket-status" class="block text-sm font-semibold">Status</label>
+          <select id="ticket-status" formControlName="status" class="mt-1.75 min-h-11 w-full rounded-[7px] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-primary">
+            <option value="">All statuses</option>
+            @for (status of statuses; track status.value) { <option [value]="status.value">{{ status.label }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="ticket-priority" class="block text-sm font-semibold">Priority</label>
+          <select id="ticket-priority" formControlName="priority" class="mt-1.75 min-h-11 w-full rounded-[7px] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-primary">
+            <option value="">All priorities</option>
+            @for (priority of priorities; track priority.value) { <option [value]="priority.value">{{ priority.label }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="ticket-branch" class="block text-sm font-semibold">Branch</label>
+          <select id="ticket-branch" formControlName="branchId" class="mt-1.75 min-h-11 w-full rounded-[7px] border border-[#acbbd0] bg-surface px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-primary">
+            <option value="">{{ isLoadingBranches() ? 'Loading branches...' : 'All branches' }}</option>
+            @for (branch of branches(); track branch.id) { <option [value]="branch.id">{{ branch.name }}</option> }
+          </select>
+        </div>
+      </div>
+      @if (branchError()) {
+        <p role="status" class="mt-3 px-5 text-sm text-warning sm:px-6">
+          Unable to load the branch filter.
+          <button type="button" (click)="loadBranches()" class="min-h-11 cursor-pointer font-semibold underline">Try again</button>
+        </p>
+      }
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3.5 px-4.5 pb-5 min-[701px]:px-6">
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" formControlName="unassigned" class="size-4.5 accent-primary" /> Unassigned</label>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" formControlName="isOverdue" class="size-4.5 accent-primary" /> Overdue only</label>
+        <button type="submit" class="min-h-8.5 cursor-pointer rounded-lg border border-primary bg-primary px-3 py-1.25 text-[0.8125rem] font-semibold text-white shadow-[0_3px_8px_#1d4ed820] hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Apply filters</button>
+        <button type="button" (click)="clearFilters()" class="min-h-8.5 cursor-pointer rounded-lg px-3 py-1.25 text-[0.8125rem] font-semibold text-muted hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary">Clear</button>
+      </div>
+    </form>
+
+    <div [attr.aria-busy]="isLoading()">
+      @if (isLoading()) {
+        <div role="status" class="flex min-h-60 items-center justify-center gap-3 p-8 text-sm text-muted">
+          <span aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-border border-t-primary motion-reduce:animate-none"></span>
+          Loading tickets...
+        </div>
+      } @else if (errorMessage()) {
+        <div role="alert" class="px-6 py-12 text-center">
+          <h2 class="text-lg font-bold text-navy">Unable to load tickets</h2>
+          <p class="mt-2 text-sm text-muted">{{ errorMessage() }}</p>
+          <button type="button" (click)="reload()" class="mt-5 min-h-11 cursor-pointer rounded-lg border border-border px-4 text-sm font-semibold hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary">Try again</button>
+        </div>
+      } @else if (result(); as page) {
+        @if (page.items.length) {
+          <div role="region" aria-label="Tickets table" tabindex="0" class="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+            <table class="w-full border-collapse text-left text-sm">
+              <caption class="sr-only">Tickets matching the selected filters</caption>
+              <thead class="bg-[#f8faff] text-[0.8125rem] whitespace-nowrap text-muted">
+                <tr>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">Number</th>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">Ticket</th>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">Status</th>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">Priority</th>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">Assigned agent</th>
+                  <th scope="col" class="px-5.5 py-3.25 font-semibold">SLA</th>
+                </tr>
+              </thead>
+              <tbody class="[&_td]:border-t [&_td]:border-[#edf1f7] [&_td]:align-middle">
+                @for (ticket of page.items; track ticket.id) {
+                  <tr class="hover:bg-[#fafcff]">
+                    <td class="px-5.5 py-4.5 whitespace-nowrap text-muted tabular-nums">#{{ ticket.number }}</td>
+                    <td class="px-5.5 py-4.5">
+                      <p class="min-w-47.5 font-semibold text-foreground">{{ ticket.title }}</p>
+                      <p class="mt-1.25 text-[0.8125rem] text-muted">{{ branchName(ticket.branchId) }}</p>
+                    </td>
+                    <td class="px-5.5 py-4.5"><span class="inline-flex rounded-[5px] px-2.25 py-1 text-[0.8125rem] font-semibold whitespace-nowrap" [ngClass]="statusInfo(ticket.status).classes">{{ statusInfo(ticket.status).label }}</span></td>
+                    <td class="px-5.5 py-4.5"><span class="text-[0.8125rem] whitespace-nowrap" [ngClass]="priorityInfo(ticket.priority).classes">{{ priorityInfo(ticket.priority).label }}</span></td>
+                    <td class="px-5.5 py-4.5">{{ ticket.assignedToId ? 'Assigned' : 'Unassigned' }}</td>
+                    <td class="px-5.5 py-4.5">
+                      @if (ticket.status === 'cancelled') { <span class="text-[0.8125rem] text-muted">Not evaluated</span> }
+                      @else if (!ticket.slaDueAt) { <span class="text-[0.8125rem] text-muted">No SLA</span> }
+                      @else {
+                        @if (ticket.isSlaPaused && !ticket.isOverdue) {
+                          <span class="text-[0.8125rem] text-muted">Paused</span>
+                        } @else {
+                          <span [class]="ticket.isOverdue ? 'text-[0.8125rem] font-semibold text-danger' : 'text-[0.8125rem] text-success'">
+                            {{ ticket.isOverdue ? 'Overdue' : (ticket.status === 'resolved' || ticket.status === 'closed' ? 'Resolved on time' : 'On time') }}
+                          </span>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div role="status" class="px-6 py-12 text-center">
+            <h2 class="text-lg font-bold text-navy">No tickets found</h2>
+            <p class="mt-2 text-sm text-muted">Adjust the filters to find another request.</p>
+            <button type="button" (click)="clearFilters()" class="mt-4 min-h-11 cursor-pointer rounded-lg border border-border bg-surface px-4.25 text-sm font-semibold text-foreground hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary">Clear filters</button>
+          </div>
+        }
+        <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-3.75 text-[0.8125rem] text-muted">
+          <p role="status" class="text-muted">{{ firstItem() }}–{{ lastItem() }} of {{ page.totalItems }} tickets</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" (click)="changePage(page.page - 1)" [disabled]="page.page <= 1" aria-label="Previous page" class="min-h-8.5 cursor-pointer rounded-lg border border-border bg-surface px-3 py-1.25 font-semibold text-foreground hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+            <span class="text-muted">Page {{ page.totalPages ? page.page : 0 }} of {{ page.totalPages }}</span>
+            <button type="button" (click)="changePage(page.page + 1)" [disabled]="page.page >= page.totalPages" aria-label="Next page" class="min-h-8.5 cursor-pointer rounded-lg border border-border bg-surface px-3 py-1.25 font-semibold text-foreground hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+          </div>
+        </footer>
+      }
+    </div>
+  </section>
+</section>

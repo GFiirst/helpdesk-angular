@@ -28,6 +28,14 @@ export const routes: Routes = [
             .then((module) => module.Overview),
       },
       {
+        path: 'tickets/new',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.ticketCreate },
+        loadComponent: () =>
+          import('./features/tickets/pages/ticket-create/ticket-create')
+            .then((module) => module.TicketCreate),
+      },
+      {
         path: 'tickets',
         canActivate: [roleGuard],
         data: { roles: PAGE_ACCESS.ticketList},

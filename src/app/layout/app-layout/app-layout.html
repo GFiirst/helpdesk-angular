@@ -1,6 +1,8 @@
 <div class="min-h-dvh bg-canvas md:grid md:h-dvh md:min-h-0 md:grid-cols-[236px_minmax(0,1fr)] md:overflow-hidden">
   <app-sidebar />
-  <main class="min-w-0 px-6 py-8 md:overflow-y-auto md:px-10 md:py-10">
-    <router-outlet />
+  <main class="min-w-0 md:overflow-y-auto">
+    <div class="mx-auto w-full max-w-360 px-4 py-6.25 min-[701px]:px-6 min-[701px]:py-6.5 min-[1151px]:px-9.5 min-[1151px]:pt-8.5 min-[1151px]:pb-12 min-[1500px]:pt-10.5">
+      <router-outlet />
+    </div>
   </main>
 </div>
