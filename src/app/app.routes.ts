@@ -36,6 +36,46 @@ export const routes: Routes = [
             .then((module) => module.TicketList),
       },
       {
+        path: 'my-work',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.myWork },
+        loadComponent: () =>
+          import('./features/tickets/pages/my-work/my-work')
+            .then((module) => module.MyWork),
+      },
+      {
+        path: 'support-teams',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.teams },
+        loadComponent: () =>
+          import('./features/support-teams/pages/team-list/team-list')
+            .then((module) => module.TeamList),
+      },
+      {
+        path: 'ticket-categories',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.categories },
+        loadComponent: () =>
+          import('./features/ticket-categories/pages/category-list/category-list')
+            .then((module) => module.CategoryList),
+      },
+      {
+        path: 'sla-policies',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.slaPolicies },
+        loadComponent: () =>
+          import('./features/sla-policies/pages/sla-policy-list/sla-policy-list')
+            .then((module) => module.SlaPolicyList),
+      },
+      {
+        path: 'users/new',
+        canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.createUser },
+        loadComponent: () =>
+          import('./features/users/pages/user-create/user-create')
+            .then((module) => module.UserCreate),
+      },
+      {
         path: 'branches',
         canActivate: [roleGuard],
         data: { roles: PAGE_ACCESS.branches },
