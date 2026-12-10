@@ -68,12 +68,12 @@ export const routes: Routes = [
             .then((module) => module.SlaPolicyList),
       },
       {
-        path: 'users/new',
+        path: 'users',
         canActivate: [roleGuard],
-        data: { roles: PAGE_ACCESS.createUser },
+        data: { roles: PAGE_ACCESS.users },
         loadComponent: () =>
-          import('./features/users/pages/user-create/user-create')
-            .then((module) => module.UserCreate),
+          import('./features/users/pages/user-list/user-list')
+            .then((module) => module.UserList),
       },
       {
         path: 'branches',

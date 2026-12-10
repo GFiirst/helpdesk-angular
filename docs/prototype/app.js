@@ -30,12 +30,6 @@ const roles = {
   admin: 'Administrator',
 };
 const descriptionLimits = { ticket: 5000, catalog: 1000 };
-const userCreationRoutes = {
-  user: '/user/requester',
-  agent: '/user/agent',
-  manager: '/user/manager',
-  admin: '/user/admin',
-};
 const people = [
   {
     id: uid(1),
@@ -457,7 +451,7 @@ const navigation = [
   ['teams', 'Teams'],
   ['categories', 'Categories'],
   ['sla', 'SLA policies'],
-  ['users', 'Create user'],
+  ['users', 'Users'],
   ['branches', 'Branches'],
 ];
 const navAllowed = (key) =>
@@ -722,15 +716,46 @@ function catalog(kind) {
   );
 }
 
-function createUser() {
-  return (
-    heading(
-      'PEOPLE AND ACCESS',
-      'Create user',
-      'Choose the account role and assign its branches.',
-    ) +
-    `<div class="grid-two"><form id="create-user" class="panel" data-endpoint="${userCreationRoutes.user}"><div class="panel-body"><div class="fields"><label class="field-full">Access role *<select name="role" id="new-user-role" required>${enumOptions(allowedCreationRoles(), 'user', 'Select a role')}</select><span class="field-hint">Defines initial system permissions for the person.</span></label><label class="field-full">Full name *<input name="name" required maxlength="200" autocomplete="off" placeholder="e.g. Joana Pereira"></label><label class="field-full">Email *<input name="email" type="email" required maxlength="255" autocomplete="off" placeholder="e.g. joana.pereira@example.com"></label><label class="field-full">Initial password *<input name="password" type="password" required minlength="5" maxlength="100" autocomplete="new-password" placeholder="Create an initial password"><span class="field-hint">Between 5 and 100 characters, as required by the current contract.</span></label><fieldset class="field-full"><legend>Accessible branches *</legend>${branches.map((b) => `<label class="check" style="margin:12px 0"><input name="branches" type="checkbox" value="${b.id}">${esc(b.name)}</label>`).join('')}</fieldset></div><div class="form-footer"><button class="btn primary" type="submit">Create user</button></div></div></form><div class="info"><strong>Role assigned at creation</strong><p>Agents can also create tickets for themselves. The role organizes work permissions.</p><p>Managers can create requesters and agents. Administrators can also create managers and administrators.</p><p>Use fictional data in this demo.</p></div></div>`
+function usersPage() {
+  const visibleUsers = people.filter((user) => Object.hasOwn(allowedCreationRoles(), user.role));
+  return heading("PEOPLE AND ACCESS", "Users", "Select a user to edit their details and accessible branches.", button('user-new', "+ New user", 'primary')) +
+    `<section class="panel"><div class="table-wrap"><table><thead><tr><th scope="col">Full name</th><th scope="col">Email</th><th scope="col">Access role</th><th scope="col">Branches</th></tr></thead><tbody>${visibleUsers.map((user) => `<tr class="user-row" data-action="user-edit" data-id="${user.id}"><td><button type="button" class="user-name" data-action="user-edit" data-id="${user.id}">${esc(user.name)}</button></td><td>${esc(user.email)}</td><td>${esc(roles[user.role])}</td><td>${esc(user.branchIds.map((id) => branches.find((branch) => branch.id === id)?.name).filter(Boolean).join(', ') || "No branch assigned")}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No users available.</td></tr>'}</tbody></table></div></section><p class="small muted">Fictional users. Changes are kept only in memory until you reload.</p>`;
+}
+
+function userModal(id) {
+  if (!manager()) return;
+  const existing = id ? people.find((user) => user.id === id) : null;
+  if (id && (!existing || !Object.hasOwn(allowedCreationRoles(), existing.role))) return notify("You cannot edit this user.");
+  openModal(
+    existing ? "Edit user" : "Create user",
+    `<div class="fields"><label class="field-full">Full name *<input name="name" required maxlength="200" autocomplete="off" value="${esc(existing?.name ?? '')}"></label><label class="field-full">Email *<input name="email" type="email" required maxlength="255" autocomplete="off" value="${esc(existing?.email ?? '')}"></label>${existing ? `<div class="field-full"><strong>Access role</strong><p>${esc(roles[existing.role])}</p><p class="field-hint">Roles are assigned when the account is created.</p></div>` : `<label class="field-full">Access role *<select name="role" required>${enumOptions(allowedCreationRoles(), 'user')}</select></label><label class="field-full">Initial password *<input name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password"></label>`}<fieldset class="field-full"><legend>Accessible branches *</legend>${branches.map((branch) => `<label class="check" style="margin:12px 0"><input name="branches" type="checkbox" value="${branch.id}" ${existing?.branchIds.includes(branch.id) ? 'checked' : ''}>${esc(branch.name)}</label>`).join('')}</fieldset></div><p class="field-hint">Use fictional data. No real account or password is stored.</p>`,
+    existing ? "Save changes" : "Create user",
+    (data, form) => {
+      const branchIds = data.getAll('branches');
+      if (!branchIds.length) {
+        notify("Select at least one branch.");
+        return false;
+      }
+      const name = data.get('name').trim();
+      const email = data.get('email').trim().toLowerCase();
+      if (people.some((user) => user.id !== existing?.id && user.email.toLowerCase() === email)) {
+        const field = form.elements.namedItem('email');
+        field.setCustomValidity("This email is already in use.");
+        field.reportValidity();
+        return false;
+      }
+      const selectedRole = existing?.role ?? data.get('role');
+      if (!Object.hasOwn(allowedCreationRoles(), selectedRole)) {
+        notify("This role is not available for user creation.");
+        return false;
+      }
+      const values = { name, email, branchIds, initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() };
+      if (existing) Object.assign(existing, values);
+      else people.push({ id: uid(catalogSequence++), role: selectedRole, ...values });
+      notify(existing ? "User updated in the demo." : "User created in the demo. No real account or password was stored.");
+    },
   );
+  $('#modal').classList.add('user-modal');
 }
 
 const mapsSearchUrl = (address) =>
@@ -903,7 +928,7 @@ function render() {
   else if (section === 'pending' && support()) content = pendingPage();
   else if (navAllowed(section) && ['teams', 'categories', 'sla'].includes(section))
     content = catalog(section);
-  else if (section === 'users' && manager()) content = createUser();
+  else if (section === 'users' && manager()) content = usersPage();
   else if (section === 'branches' && role === 'admin') content = branchPage();
   else
     content =
@@ -1312,6 +1337,8 @@ document.addEventListener('click', (event) => {
   const ticket = visibleTickets().find((t) => t.id === id);
   if (action === 'modal-close') return $('#modal').close();
   if (action === 'edit-profile') return profileModal();
+  if (action === 'user-new' && manager()) return userModal();
+  if (action === 'user-edit' && manager()) return userModal(id);
   if (action === 'clear-filters') {
     filters = {
       search: '',
@@ -1370,8 +1397,6 @@ document.addEventListener('change', (event) => {
     listPage = 1;
     render();
   }
-  if (event.target.id === 'new-user-role')
-    $('#create-user').dataset.endpoint = userCreationRoutes[event.target.value] ?? '';
   if (event.target.id === 'new-priority')
     $('#new-policy').innerHTML = options(
       policies.filter((p) => p.isActive && p.priority === event.target.value),
@@ -1489,17 +1514,6 @@ document.addEventListener('submit', (event) => {
     );
     render();
     notify('Message published in the demo.');
-  } else if (form.id === 'create-user') {
-    if (!data.getAll('branches').length)
-      return notify('Select at least one branch to create the user.');
-    const selectedRole = data.get('role');
-    if (!Object.hasOwn(allowedCreationRoles(), selectedRole))
-      return notify('This role is not available for user creation.');
-    form.reset();
-    form.dataset.endpoint = userCreationRoutes.user;
-    notify(
-      `Creation of ${roles[selectedRole].toLowerCase()} simulated. No account or password was stored.`,
-    );
   } else if (form.id === 'auth-form') {
     const mode = form.dataset.mode;
     form.reset();

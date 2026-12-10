@@ -54,7 +54,7 @@ The Angular login route is `/login`. Other application routes below are suggeste
 | `/support-teams`     | Name, description, active state, creation/editing, and team members.                                                                         |
 | `/ticket-categories` | Name, description, parent category, default team, and active state.                                                                          |
 | `/sla-policies`      | Name, priority, elapsed resolution minutes, and active state.                                                                                |
-| `/users/new`         | Authorized creation: role, name, email, initial password, and branches. The role selects the planned `/user/*` endpoint.                     |
+| `/users`             | Users list with a New user button; select a row to edit name, email, and accessible branches. Prototype interactions only; Angular currently has a title placeholder. |
 | `/branches`          | Full-row name/address links; details, map, and editing in one dialog. Administration depends on access.                                      |
 
 ## Dialogs and branch locations
@@ -69,7 +69,7 @@ The branch dialog contains name, one full-address field, a map area, and Cancel/
 
 - `/my-work` contains only tickets assigned to the signed-in person in open, in-progress, and on-hold states. It excludes resolved and terminal tickets. This is a personal work list, not a general team queue.
 - `/support-teams`: the member dialog shows current members on the left and eligible people on the right, with name/email search and multiple selection. It does not display user UUIDs.
-- `/users/new`: managers create requesters and agents; administrators can also create managers and administrators. The backend assigns the role through the selected endpoint.
+- `/users`: both prototypes list fictional users, provide a New user dialog, and open editing from a row or its name button. Editing updates name, email, and branch associations in memory; roles are read-only while editing. Managers can manage requesters and agents; administrators can manage all roles. Creation requires an initial password and at least one branch, but never stores the password. Angular currently provides navigation and a title only; no listing or editing API is connected.
 - Ticket descriptions allow up to 5,000 characters; team/category descriptions up to 1,000. Creation and editing show limits and counters.
 - Team creation fields include example placeholders and retain visible labels.
 - Agents may create tickets for themselves. Requester and assigned agent are independent relationships.

@@ -129,3 +129,9 @@ The prototype updates fictional name/email values only in memory, updates avatar
 - Check the sidebar on short and narrow screens, menu overflow, long main content, footer access, and keyboard navigation.
 
 The backend proposal lives in `docs/frontend-evolution.md`, with its planned contract in `docs/openapi-proposed.yaml`. Keep the current OpenAPI separate so proposed behavior is not presented as already implemented.
+
+## Users management prototype update
+
+The navigation destination is now `/users` (Users), replacing `/users/new`. Both standalone prototypes show a fictional users table, a New user dialog, and row editing for name, email, and branch associations. Managers manage requester and agent examples; administrators manage all role examples. Existing roles are read-only in the edit dialog. Creation and edits are in memory only, and passwords are never stored.
+
+This interaction is a UI proposal, not a new backend contract. Listing users and administratively editing another user's details or branches require separate authorized API contracts and implementation; `/users/me` is still self-service only. The Angular page remains a title placeholder with the existing manager/administrator route access.

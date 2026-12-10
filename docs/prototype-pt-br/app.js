@@ -30,12 +30,6 @@ const roles = {
   admin: 'Administrador',
 };
 const descriptionLimits = { ticket: 5000, catalog: 1000 };
-const userCreationRoutes = {
-  user: '/user/requester',
-  agent: '/user/agent',
-  manager: '/user/manager',
-  admin: '/user/admin',
-};
 const people = [
   {
     id: uid(1),
@@ -457,7 +451,7 @@ const navigation = [
   ['teams', 'Equipes'],
   ['categories', 'Categorias'],
   ['sla', 'Políticas de SLA'],
-  ['users', 'Criar usuário'],
+  ['users', 'Usuários'],
   ['branches', 'Filiais'],
 ];
 const navAllowed = (key) =>
@@ -730,15 +724,46 @@ function catalog(kind) {
   );
 }
 
-function createUser() {
-  return (
-    heading(
-      'PESSOAS E ACESSO',
-      'Criar usuário',
-      'Escolha o perfil da conta e vincule suas filiais de trabalho.',
-    ) +
-    `<div class="grid-two"><form id="create-user" class="panel" data-endpoint="${userCreationRoutes.user}"><div class="panel-body"><div class="fields"><label class="field-full">Perfil de acesso *<select name="role" id="new-user-role" required>${enumOptions(allowedCreationRoles(), 'user', 'Selecione o perfil')}</select><span class="field-hint">Define as permissões iniciais da pessoa no sistema.</span></label><label class="field-full">Nome completo *<input name="name" required maxlength="200" autocomplete="off" placeholder="Ex.: Joana Pereira"></label><label class="field-full">E-mail *<input name="email" type="email" required maxlength="255" autocomplete="off" placeholder="Ex.: joana.pereira@empresa.com.br"></label><label class="field-full">Senha inicial *<input name="password" type="password" required minlength="5" maxlength="100" autocomplete="new-password" placeholder="Crie uma senha inicial"><span class="field-hint">De 5 a 100 caracteres, conforme o contrato atual.</span></label><fieldset class="field-full"><legend>Filiais de acesso *</legend>${branches.map((b) => `<label class="check" style="margin:12px 0"><input name="branches" type="checkbox" value="${b.id}">${esc(b.name)}</label>`).join('')}</fieldset></div><div class="form-footer"><button class="btn primary" type="submit">Criar usuário</button></div></div></form><div class="info"><strong>Perfil definido na criação</strong><p>Atendentes também podem abrir chamados para si. O perfil organiza as permissões de trabalho.</p><p>Gestores podem criar solicitantes e atendentes. Administradores também podem criar gestores e administradores.</p><p>Use dados fictícios nesta demonstração.</p></div></div>`
+function usersPage() {
+  const visibleUsers = people.filter((user) => Object.hasOwn(allowedCreationRoles(), user.role));
+  return heading("PESSOAS E ACESSOS", "Usuários", "Selecione um usuário para editar seus dados e filiais de acesso.", button('user-new', "+ Novo usuário", 'primary')) +
+    `<section class="panel"><div class="table-wrap"><table><thead><tr><th scope="col">Nome completo</th><th scope="col">E-mail</th><th scope="col">Perfil de acesso</th><th scope="col">Filiais</th></tr></thead><tbody>${visibleUsers.map((user) => `<tr class="user-row" data-action="user-edit" data-id="${user.id}"><td><button type="button" class="user-name" data-action="user-edit" data-id="${user.id}">${esc(user.name)}</button></td><td>${esc(user.email)}</td><td>${esc(roles[user.role])}</td><td>${esc(user.branchIds.map((id) => branches.find((branch) => branch.id === id)?.name).filter(Boolean).join(', ') || "Nenhuma filial associada")}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Nenhum usuário disponível.</td></tr>'}</tbody></table></div></section><p class="small muted">Usuários fictícios. As alterações ficam apenas na memória até recarregar.</p>`;
+}
+
+function userModal(id) {
+  if (!manager()) return;
+  const existing = id ? people.find((user) => user.id === id) : null;
+  if (id && (!existing || !Object.hasOwn(allowedCreationRoles(), existing.role))) return notify("Você não pode editar este usuário.");
+  openModal(
+    existing ? "Editar usuário" : "Criar usuário",
+    `<div class="fields"><label class="field-full">Nome completo *<input name="name" required maxlength="200" autocomplete="off" value="${esc(existing?.name ?? '')}"></label><label class="field-full">E-mail *<input name="email" type="email" required maxlength="255" autocomplete="off" value="${esc(existing?.email ?? '')}"></label>${existing ? `<div class="field-full"><strong>Perfil de acesso</strong><p>${esc(roles[existing.role])}</p><p class="field-hint">O perfil é definido na criação da conta.</p></div>` : `<label class="field-full">Perfil de acesso *<select name="role" required>${enumOptions(allowedCreationRoles(), 'user')}</select></label><label class="field-full">Senha inicial *<input name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password"></label>`}<fieldset class="field-full"><legend>Filiais de acesso *</legend>${branches.map((branch) => `<label class="check" style="margin:12px 0"><input name="branches" type="checkbox" value="${branch.id}" ${existing?.branchIds.includes(branch.id) ? 'checked' : ''}>${esc(branch.name)}</label>`).join('')}</fieldset></div><p class="field-hint">Use dados fictícios. Nenhuma conta real ou senha é armazenada.</p>`,
+    existing ? "Salvar alterações" : "Criar usuário",
+    (data, form) => {
+      const branchIds = data.getAll('branches');
+      if (!branchIds.length) {
+        notify("Selecione pelo menos uma filial.");
+        return false;
+      }
+      const name = data.get('name').trim();
+      const email = data.get('email').trim().toLowerCase();
+      if (people.some((user) => user.id !== existing?.id && user.email.toLowerCase() === email)) {
+        const field = form.elements.namedItem('email');
+        field.setCustomValidity("Este e-mail já está em uso.");
+        field.reportValidity();
+        return false;
+      }
+      const selectedRole = existing?.role ?? data.get('role');
+      if (!Object.hasOwn(allowedCreationRoles(), selectedRole)) {
+        notify("Esse perfil não está disponível para criação.");
+        return false;
+      }
+      const values = { name, email, branchIds, initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() };
+      if (existing) Object.assign(existing, values);
+      else people.push({ id: uid(catalogSequence++), role: selectedRole, ...values });
+      notify(existing ? "Usuário atualizado na demonstração." : "Usuário criado na demonstração. Nenhuma conta real ou senha foi armazenada.");
+    },
   );
+  $('#modal').classList.add('user-modal');
 }
 
 const mapsSearchUrl = (address) =>
@@ -913,7 +938,7 @@ function render() {
   else if (section === 'pending' && support()) content = pendingPage();
   else if (navAllowed(section) && ['teams', 'categories', 'sla'].includes(section))
     content = catalog(section);
-  else if (section === 'users' && manager()) content = createUser();
+  else if (section === 'users' && manager()) content = usersPage();
   else if (section === 'branches' && role === 'admin') content = branchPage();
   else
     content =
@@ -1328,6 +1353,8 @@ document.addEventListener('click', (event) => {
   const ticket = visibleTickets().find((t) => t.id === id);
   if (action === 'modal-close') return $('#modal').close();
   if (action === 'edit-profile') return profileModal();
+  if (action === 'user-new' && manager()) return userModal();
+  if (action === 'user-edit' && manager()) return userModal(id);
   if (action === 'clear-filters') {
     filters = {
       search: '',
@@ -1388,8 +1415,6 @@ document.addEventListener('change', (event) => {
     listPage = 1;
     render();
   }
-  if (event.target.id === 'new-user-role')
-    $('#create-user').dataset.endpoint = userCreationRoutes[event.target.value] ?? '';
   if (event.target.id === 'new-priority')
     $('#new-policy').innerHTML = options(
       policies.filter((p) => p.isActive && p.priority === event.target.value),
@@ -1507,17 +1532,6 @@ document.addEventListener('submit', (event) => {
     );
     render();
     notify('Mensagem publicada na demonstração.');
-  } else if (form.id === 'create-user') {
-    if (!data.getAll('branches').length)
-      return notify('Selecione pelo menos uma filial para criar o usuário.');
-    const selectedRole = data.get('role');
-    if (!Object.hasOwn(allowedCreationRoles(), selectedRole))
-      return notify('Esse perfil não está disponível para criação.');
-    form.reset();
-    form.dataset.endpoint = userCreationRoutes.user;
-    notify(
-      `Criação de ${roles[selectedRole].toLowerCase()} simulada. Nenhuma conta ou senha foi armazenada.`,
-    );
   } else if (form.id === 'auth-form') {
     const mode = form.dataset.mode;
     form.reset();

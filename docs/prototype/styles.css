@@ -1343,3 +1343,9 @@ dialog.branch-modal {
     margin-top: 0;
   }
 }
+
+/* User management preview */
+.user-row { cursor: pointer; }
+.user-row:hover td { background: var(--blue-soft); }
+.user-name { border: 0; background: transparent; padding: 10px 0; color: var(--primary); font: inherit; font-weight: 650; text-align: left; }
+dialog.user-modal { width: min(680px, calc(100% - 32px)); }

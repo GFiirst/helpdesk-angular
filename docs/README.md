@@ -23,7 +23,7 @@ In **Branches**, click anywhere on a row to open the details dialog and edit its
 3. Open **New ticket** and select a category, priority, and compatible SLA policy.
 4. In the ticket details, assign a team and agent, start work, place the ticket on hold, and record a resolution.
 5. Switch the demo role to **Requester**. This role's tickets belong to the fictional Ana Souza. Confirm a resolution or reopen a ticket with a reason.
-6. As a **Manager** or **Administrator**, open **Teams → View members**, search available people, and select members to add. Explore categories, SLA policies, and user creation by role. Branches are available only to administrators.
+6. As a **Manager** or **Administrator**, open **Teams → View members**, search available people, and select members to add. Explore categories and SLA policies. In **Users**, create a fictional user or select a row to edit their name, email, and accessible branches; duplicate emails and missing branches are rejected. Branches are available only to administrators.
 7. In the sidebar footer, click the profile to edit fictional details in **My profile**, or use the sign-out icon to view login, password recovery, and password reset. Changing the profile's email or password simulates signing in again; no password is stored. Login accepts fictional data and preserves the selected demo role.
 
 All data is fictional and stored only in memory. Reloading restores the examples. The role selector represents the default roles for reviewing screens; it does not implement real authorization. The top banner identifies prototype mode, and the role selector sits in the sidebar. Do not enter real credentials.
