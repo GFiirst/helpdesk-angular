@@ -30,6 +30,7 @@ export const routes: Routes = [
       {
         path: 'tickets',
         canActivate: [roleGuard],
+        data: { roles: PAGE_ACCESS.ticketList},
         loadComponent: () =>
           import('./features/tickets/pages/ticket-list/ticket-list')
             .then((module) => module.TicketList),
