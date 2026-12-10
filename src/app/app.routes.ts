@@ -50,4 +50,8 @@ export const routes: Routes = [
       import('./features/errors/pages/forbidden/forbidden')
         .then((module) => module.Forbidden),
   },
+  {
+    path: '**',
+    redirectTo: 'overview',
+  },
 ];
