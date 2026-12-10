@@ -7,5 +7,5 @@ export const PAGE_ACCESS = {
     categories: ['manager', 'admin'],
     slaPolicies: ['manager', 'admin'],
     createUser: ['manager', 'admin'],
-    branches: ['admin'],
+    branches: [],
 } satisfies Record<string, UserRole[]>;
