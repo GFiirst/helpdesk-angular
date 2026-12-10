@@ -11,6 +11,40 @@
     </div>
   </div>
 
+  <nav
+    aria-label="Main navigation"
+    class="mt-8 min-h-0 flex-1 space-y-1 overflow-y-auto"
+  >
+    <a
+      routerLink="/overview"
+      routerLinkActive="bg-white/10"
+      ariaCurrentWhenActive="page"
+      class="block rounded-lg px-3 py-3 hover:bg-white/10"
+    >
+      Overview
+    </a>
+
+    <a
+      routerLink="/tickets"
+      routerLinkActive="bg-white/10"
+      ariaCurrentWhenActive="page"
+      class="block rounded-lg px-3 py-3 hover:bg-white/10"
+    >
+      Tickets
+    </a>
+
+    @if (canAccess(pageAccess.branches)) {
+      <a
+        routerLink="/branches"
+        routerLinkActive="bg-white/10"
+        ariaCurrentWhenActive="page"
+        class="block rounded-lg px-3 py-3 hover:bg-white/10"
+      >
+        Branches
+      </a>
+    }
+  </nav>
+
   <div class="mt-6 flex shrink-0 items-center gap-1.5 border-t border-white/15 pt-3.5 md:mt-auto" [attr.aria-busy]="isLoggingOut()">
     <button type="button" (click)="isProfileOpen.set(true)" aria-label="Edit my profile"
       class="flex min-h-15 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-0.75 py-2 text-left hover:bg-white/7 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky">
