@@ -45,9 +45,12 @@
         <div>
           <label for="profile-password" class="block text-sm font-semibold">New password (optional)</label>
           <input id="profile-password" type="password" formControlName="newPassword"
-            placeholder="Leave blank to keep the current password" autocomplete="new-password" minlength="6" maxlength="100" aria-describedby="profile-password-hint profile-password-error"
+            placeholder="Leave blank to keep the current password" autocomplete="new-password" minlength="6" maxlength="100" aria-describedby="profile-password-warning profile-password-hint profile-password-error"
             [attr.aria-invalid]="form.controls.newPassword.touched && form.controls.newPassword.invalid"
             class="mt-2 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-primary" />
+          <p id="profile-password-warning" class="mt-2 text-xs leading-relaxed text-warning italic">
+            Changing your password will revoke all active sessions, including this one. You will need to sign in again.
+          </p>
           <p id="profile-password-error" class="mt-1 text-sm text-danger">
             @if (form.controls.newPassword.touched && form.controls.newPassword.invalid) {
               Use between 6 and 100 characters.
